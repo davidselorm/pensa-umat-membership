@@ -1,4 +1,10 @@
-import { DatabaseSync } from 'node:sqlite';
+type LocalDatabase = {
+  exec: (sql: string) => void;
+  prepare: (sql: string) => {
+    all: (...params: unknown[]) => unknown[];
+    run: (...params: unknown[]) => { changes: number | bigint };
+  };
+};
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,17 +18,25 @@ const TURSO_TOKEN = process.env.TURSO_AUTH_TOKEN;
 const DB_DIR = process.env.VERCEL ? os.tmpdir() : path.join(process.cwd(), 'data');
 const DB_PATH = path.join(DB_DIR, 'pensa.db');
 
-let _localDb: DatabaseSync | null = null;
+let _localDb: LocalDatabase | null = null;
 let _schemaInitialized = false;
+let _initPromise: Promise<void> | null = null;
 
-function getLocalDb(): DatabaseSync {
+function getLocalDb(): LocalDatabase {
   if (_localDb) return _localDb;
 
   if (!fs.existsSync(DB_DIR)) {
     fs.mkdirSync(DB_DIR, { recursive: true });
   }
 
-  _localDb = new DatabaseSync(DB_PATH);
+  try {
+    const nodeSqlite = eval('require')('node:sqlite');
+    _localDb = new nodeSqlite.DatabaseSync(DB_PATH) as LocalDatabase;
+  } catch {
+    const BetterSqlite3 = eval('require')('better-sqlite3');
+    _localDb = new BetterSqlite3(DB_PATH) as LocalDatabase;
+  }
+
   _localDb.exec('PRAGMA foreign_keys = ON;');
   return _localDb;
 }
@@ -156,7 +170,7 @@ export async function run(sql: string, params: any[] = []): Promise<{ changes: n
   const db = getLocalDb();
   const stmt = db.prepare(sql);
   const info = stmt.run(...params);
-  return { changes: info.changes };
+  return { changes: Number(info.changes) };
 }
 
 export async function exec(sql: string): Promise<void> {
@@ -171,6 +185,17 @@ export async function exec(sql: string): Promise<void> {
 // Ensure database tables exist
 export async function ensureInitialized(): Promise<void> {
   if (_schemaInitialized) return;
+  if (_initPromise) return _initPromise;
+
+  _initPromise = _runInit().catch((err) => {
+    _schemaInitialized = false;
+    _initPromise = null;
+    throw err;
+  });
+  return _initPromise;
+}
+
+async function _runInit(): Promise<void> {
 
   const createTablesSql = `
     CREATE TABLE IF NOT EXISTS family_units (
@@ -256,19 +281,12 @@ export async function ensureInitialized(): Promise<void> {
     db.exec(createTablesSql);
   }
 
-  await seedInitialData();
   _schemaInitialized = true;
+  await seedInitialData();
 }
 
-// Seed initial admin if database is empty & purge any fake legacy sample data
+// Seed initial admin and default family units if not already present
 async function seedInitialData(): Promise<void> {
-  // Purge any fake seeded sample members from previous iterations
-  try {
-    await run("DELETE FROM members WHERE id LIKE 'mem_%'");
-    await run("UPDATE family_units SET leader_name = 'PENSA Secretariat', leader_phone = '' WHERE leader_phone LIKE '+233%'");
-  } catch {
-    // ignore if tables not yet populated
-  }
 
   // Salted hash for default admin password: pensa2026!
   // Salt: e9a34bc81f729d30, scrypt derived hash

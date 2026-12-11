@@ -126,13 +126,18 @@ export async function POST(req: Request) {
     const digitsOnly = trimmedPhone.replace(/\D/g, '');
     const phoneSuffix = digitsOnly.length >= 9 ? digitsOnly.slice(-9) : digitsOnly;
 
-    const existing = await get<{ id: string; full_name: string }>(
-      `SELECT id, full_name FROM members 
-       WHERE LOWER(email) = LOWER(?) 
-          OR REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', '') LIKE ?
-       LIMIT 1`,
-      [trimmedEmail, `%${phoneSuffix}`]
-    );
+    const existing = phoneSuffix.length >= 6
+      ? await get<{ id: string; full_name: string }>(
+          `SELECT id, full_name FROM members 
+           WHERE LOWER(email) = LOWER(?) 
+              OR REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', '') LIKE ?
+           LIMIT 1`,
+          [trimmedEmail, `%${phoneSuffix}`]
+        )
+      : await get<{ id: string; full_name: string }>(
+          `SELECT id, full_name FROM members WHERE LOWER(email) = LOWER(?) LIMIT 1`,
+          [trimmedEmail]
+        );
 
     if (existing) {
       return NextResponse.json(

@@ -30,7 +30,10 @@ import {
   ExternalLink,
   Info,
   Loader2,
-  UserPlus
+  UserPlus,
+  Database,
+  KeyRound,
+  Lock
 } from 'lucide-react';
 import {
   Member,
@@ -39,7 +42,8 @@ import {
   YEAR_LEVELS,
   MEMBERSHIP_STATUSES,
   CHURCH_DEPARTMENTS,
-  SUGGESTED_HOSTELS
+  SUGGESTED_HOSTELS,
+  SUGGESTED_PROGRAMMES
 } from '@/lib/types';
 
 export default function DashboardPage() {
@@ -47,7 +51,7 @@ export default function DashboardPage() {
 
   // Auth & Page State
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'directory' | 'family_units' | 'analytics'>('directory');
+  const [activeTab, setActiveTab] = useState<'directory' | 'family_units' | 'analytics' | 'security'>('directory');
 
   // Data
   const [members, setMembers] = useState<Member[]>([]);
@@ -84,6 +88,32 @@ export default function DashboardPage() {
   // Feedback Notification
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
+  // Database Health & Executive Security
+  const [dbHealth, setDbHealth] = useState<{ database: string; persistent: boolean } | null>(null);
+  const [currentExecId, setCurrentExecId] = useState<string | null>(null);
+  const [executives, setExecutives] = useState<Array<{ id: string; name: string; email: string; role: string; created_at: string }>>([]);
+  const [execForm, setExecForm] = useState({ name: '', email: '', role: 'Secretary', password: '' });
+  const [addingExec, setAddingExec] = useState(false);
+  const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [changingPw, setChangingPw] = useState(false);
+
+  // Manual Add Member Modal
+  const [showAddMemberModal, setShowAddMemberModal] = useState(false);
+  const [addingMember, setAddingMember] = useState(false);
+  const [addMemberForm, setAddMemberForm] = useState({
+    full_name: '',
+    phone: '',
+    email: '',
+    dob: '',
+    programme: '',
+    year_level: 'Level 100',
+    hostel: '',
+    membership_status: 'Pentecost Member',
+    home_location: '',
+    department: 'None / General Member',
+    family_unit_id: '',
+  });
+
   useEffect(() => {
     checkAuthAndLoad();
   }, []);
@@ -96,7 +126,9 @@ export default function DashboardPage() {
         router.push('/login');
         return;
       }
-      await Promise.all([loadStats(), loadFamilyUnits(), loadMembers()]);
+      const authData = await authRes.json();
+      setCurrentExecId(authData.user?.id || null);
+      await Promise.all([loadStats(), loadFamilyUnits(), loadMembers(), loadDbHealth(), loadExecutives()]);
     } catch (err) {
       console.error(err);
       router.push('/login');
@@ -131,6 +163,133 @@ export default function DashboardPage() {
       }
     } catch (err) {
       console.error('Failed to load family units:', err);
+    }
+  };
+
+  const loadDbHealth = async () => {
+    try {
+      const res = await fetch('/api/health');
+      if (res.ok) {
+        const data = await res.json();
+        setDbHealth({ database: data.database, persistent: data.persistent });
+      }
+    } catch (err) {
+      console.error('Failed to check DB health:', err);
+    }
+  };
+
+  const loadExecutives = async () => {
+    try {
+      const res = await fetch('/api/executives');
+      if (res.ok) {
+        const data = await res.json();
+        setExecutives(data.executives || []);
+      }
+    } catch (err) {
+      console.error('Failed to load executives:', err);
+    }
+  };
+
+  const handleAddMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddingMember(true);
+    try {
+      const res = await fetch('/api/members', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(addMemberForm),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to add member');
+      }
+      showNotice('Member added to directory');
+      setShowAddMemberModal(false);
+      setAddMemberForm({
+        full_name: '',
+        phone: '',
+        email: '',
+        dob: '',
+        programme: '',
+        year_level: 'Level 100',
+        hostel: '',
+        membership_status: 'Pentecost Member',
+        home_location: '',
+        department: 'None / General Member',
+        family_unit_id: '',
+      });
+      await Promise.all([loadMembers(), loadStats(), loadFamilyUnits()]);
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to add member', 'error');
+    } finally {
+      setAddingMember(false);
+    }
+  };
+
+  const handleCreateExecutive = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddingExec(true);
+    try {
+      const res = await fetch('/api/executives', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(execForm),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to create executive');
+      }
+      showNotice('Executive account created');
+      setExecForm({ name: '', email: '', role: 'Secretary', password: '' });
+      await loadExecutives();
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to create executive', 'error');
+    } finally {
+      setAddingExec(false);
+    }
+  };
+
+  const handleDeleteExecutive = async (id: string, name: string) => {
+    if (!confirm(`Remove executive account for ${name}?`)) return;
+    try {
+      const res = await fetch(`/api/executives/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to remove executive');
+      }
+      showNotice('Executive account removed');
+      await loadExecutives();
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to remove executive', 'error');
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pwForm.newPassword !== pwForm.confirmPassword) {
+      showNotice('New passwords do not match', 'error');
+      return;
+    }
+    setChangingPw(true);
+    try {
+      const res = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: pwForm.currentPassword,
+          newPassword: pwForm.newPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to update password');
+      }
+      showNotice('Password updated successfully');
+      setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to update password', 'error');
+    } finally {
+      setChangingPw(false);
     }
   };
 
@@ -393,6 +552,24 @@ export default function DashboardPage() {
             <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-yellow-100 text-yellow-700 border border-yellow-300">
               SECRETARIAT
             </span>
+            {dbHealth && (
+              <span
+                className={`px-2 py-0.5 rounded text-[11px] font-bold border inline-flex items-center gap-1 ${
+                  dbHealth.database === 'turso'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : dbHealth.persistent
+                    ? 'bg-blue-50 text-[#00205B] border-blue-200'
+                    : 'bg-red-50 text-red-700 border-red-200'
+                }`}
+              >
+                <Database className="w-3 h-3" />
+                {dbHealth.database === 'turso'
+                  ? 'Turso Cloud'
+                  : dbHealth.persistent
+                  ? 'Local SQLite'
+                  : 'Ephemeral DB'}
+              </span>
+            )}
           </div>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Membership records, contact outreach, and Family Unit cell management
@@ -412,6 +589,13 @@ export default function DashboardPage() {
             title="Refresh Directory"
           >
             <RefreshCw className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => setShowAddMemberModal(true)}
+            className="px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-[#00205B] font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2 transition-all active:scale-95"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>Add Member</span>
           </button>
           <button
             onClick={handleExportCsv}
@@ -474,7 +658,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex border-b border-slate-200 mb-6 gap-2">
+      <div className="flex border-b border-slate-200 mb-6 gap-2 overflow-x-auto">
         <button
           onClick={() => setActiveTab('directory')}
           className={`pb-3 px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 transition-colors ${
@@ -501,7 +685,7 @@ export default function DashboardPage() {
 
         <button
           onClick={() => setActiveTab('analytics')}
-          className={`pb-3 px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 transition-colors ${
+          className={`pb-3 px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${
             activeTab === 'analytics'
               ? 'border-[#00205B] text-[#00205B]'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -509,6 +693,18 @@ export default function DashboardPage() {
         >
           <Layers className="w-4 h-4" />
           <span>Demographics & Breakdown</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('security')}
+          className={`pb-3 px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${
+            activeTab === 'security'
+              ? 'border-[#00205B] text-[#00205B]'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <ShieldCheck className="w-4 h-4" />
+          <span>Executives & Database</span>
         </button>
       </div>
 
@@ -1101,6 +1297,387 @@ export default function DashboardPage() {
                 })}
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===================== TAB 4: EXECUTIVES & DATABASE ===================== */}
+      {activeTab === 'security' && (
+        <div className="space-y-6">
+          {/* Database Connection Status */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-base font-bold text-[#00205B] flex items-center gap-2">
+                  <Database className="w-5 h-5 text-yellow-500" />
+                  Database Connection Status
+                </h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  {dbHealth?.database === 'turso'
+                    ? 'Connected to Turso Cloud SQLite. All registrations and executive changes are permanently persisted.'
+                    : dbHealth?.persistent
+                    ? 'Using local SQLite file (data/pensa.db). For live Vercel hosting, set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN.'
+                    : 'Running on ephemeral serverless storage! Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in Vercel Environment Variables so church records persist across deployments.'}
+                </p>
+              </div>
+              <span
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border self-start sm:self-auto shrink-0 ${
+                  dbHealth?.database === 'turso'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : dbHealth?.persistent
+                    ? 'bg-blue-50 text-[#00205B] border-blue-200'
+                    : 'bg-red-50 text-red-700 border-red-200'
+                }`}
+              >
+                {dbHealth?.database === 'turso'
+                  ? 'Persistent: Turso Cloud'
+                  : dbHealth?.persistent
+                  ? 'Local SQLite (data/pensa.db)'
+                  : 'Action Needed: Connect Turso'}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Change Password */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <h3 className="text-base font-bold text-[#00205B] mb-1 flex items-center gap-2">
+                <KeyRound className="w-5 h-5 text-yellow-500" />
+                Change My Password
+              </h3>
+              <p className="text-xs text-slate-500 mb-4">
+                Update the default secretariat password before sharing access with the church.
+              </p>
+
+              <form onSubmit={handleChangePassword} className="space-y-3">
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Current Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={pwForm.currentPassword}
+                    onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">New Password (min 8 chars)</label>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={pwForm.newPassword}
+                    onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Confirm New Password</label>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={pwForm.confirmPassword}
+                    onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={changingPw}
+                  className="px-5 py-2.5 rounded-xl bg-[#00205B] hover:bg-[#0038A8] text-white font-bold text-xs shadow flex items-center gap-2 disabled:opacity-50"
+                >
+                  {changingPw && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Update Password</span>
+                </button>
+              </form>
+            </div>
+
+            {/* Add New Executive */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <h3 className="text-base font-bold text-[#00205B] mb-1 flex items-center gap-2">
+                <UserPlus className="w-5 h-5 text-yellow-500" />
+                Add Executive Account
+              </h3>
+              <p className="text-xs text-slate-500 mb-4">
+                Create individual logins for the President, Secretary, Organizing Secretary, or Cell Coordinators.
+              </p>
+
+              <form onSubmit={handleCreateExecutive} className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Full Name</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Samuel Mensah"
+                      value={execForm.name}
+                      onChange={(e) => setExecForm({ ...execForm, name: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Role / Office</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. General Secretary"
+                      value={execForm.role}
+                      onChange={(e) => setExecForm({ ...execForm, role: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Email Address</label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="secretary@pensa-umat.org"
+                    value={execForm.email}
+                    onChange={(e) => setExecForm({ ...execForm, email: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Temporary Password (min 8 chars)</label>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    placeholder="••••••••"
+                    value={execForm.password}
+                    onChange={(e) => setExecForm({ ...execForm, password: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={addingExec}
+                  className="px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-[#00205B] font-bold text-xs shadow flex items-center gap-2 disabled:opacity-50"
+                >
+                  {addingExec && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Create Executive Account</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          {/* Executive Accounts List */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h3 className="text-base font-bold text-[#00205B] mb-4 flex items-center gap-2">
+              <Lock className="w-4 h-4 text-yellow-500" />
+              Authorized Executives ({executives.length})
+            </h3>
+            <div className="divide-y divide-slate-100">
+              {executives.map((exec) => (
+                <div key={exec.id} className="py-3 flex items-center justify-between gap-4 text-xs">
+                  <div>
+                    <div className="font-bold text-[#00205B] flex items-center gap-2">
+                      <span>{exec.name}</span>
+                      <span className="px-2 py-0.5 rounded bg-blue-50 text-[#0038A8] text-[10px] font-bold">
+                        {exec.role}
+                      </span>
+                      {exec.id === currentExecId && (
+                        <span className="px-2 py-0.5 rounded bg-yellow-100 text-yellow-800 text-[10px] font-bold">
+                          You
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-slate-500 mt-0.5">{exec.email}</div>
+                  </div>
+                  {exec.id !== currentExecId && (
+                    <button
+                      onClick={() => handleDeleteExecutive(exec.id, exec.name)}
+                      className="p-2 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
+                      title="Remove executive"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===================== MODAL: ADD MEMBER MANUALLY ===================== */}
+      {showAddMemberModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+              <div>
+                <h3 className="font-extrabold text-lg text-[#00205B]">Add Member to Directory</h3>
+                <p className="text-xs text-slate-500">Record a walk-in or offline census registration</p>
+              </div>
+              <button
+                onClick={() => setShowAddMemberModal(false)}
+                className="text-slate-400 hover:text-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddMember} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Kwame Boateng"
+                    value={addMemberForm.full_name}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, full_name: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Phone Number *</label>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="0244123456"
+                    value={addMemberForm.phone}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, phone: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Email Address *</label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="student@umat.edu.gh"
+                    value={addMemberForm.email}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, email: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Date of Birth *</label>
+                  <input
+                    type="date"
+                    required
+                    value={addMemberForm.dob}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, dob: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Year Level *</label>
+                  <select
+                    value={addMemberForm.year_level}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, year_level: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-[#00205B]"
+                  >
+                    {YEAR_LEVELS.map((lvl) => (
+                      <option key={lvl} value={lvl}>{lvl}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Programme of Study *</label>
+                  <input
+                    type="text"
+                    required
+                    list="add-member-programmes"
+                    placeholder="e.g. BSc. Mining Engineering"
+                    value={addMemberForm.programme}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, programme: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                  <datalist id="add-member-programmes">
+                    {SUGGESTED_PROGRAMMES.map((p) => (
+                      <option key={p} value={p} />
+                    ))}
+                  </datalist>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Hall / Hostel *</label>
+                  <input
+                    type="text"
+                    required
+                    list="add-member-hostels"
+                    placeholder="e.g. KT Hall"
+                    value={addMemberForm.hostel}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, hostel: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                  <datalist id="add-member-hostels">
+                    {SUGGESTED_HOSTELS.map((h) => (
+                      <option key={h} value={h} />
+                    ))}
+                  </datalist>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Membership Status *</label>
+                  <select
+                    value={addMemberForm.membership_status}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, membership_status: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-[#00205B]"
+                  >
+                    {MEMBERSHIP_STATUSES.map((st) => (
+                      <option key={st} value={st}>{st}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Church Department *</label>
+                  <select
+                    value={addMemberForm.department}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, department: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-[#00205B]"
+                  >
+                    {CHURCH_DEPARTMENTS.map((d) => (
+                      <option key={d} value={d}>{d}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Vacation Hometown *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Kumasi, Ashanti Region"
+                    value={addMemberForm.home_location}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, home_location: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Family Unit (Optional)</label>
+                  <select
+                    value={addMemberForm.family_unit_id}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, family_unit_id: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-[#00205B]"
+                  >
+                    <option value="">Unassigned</option>
+                    {familyUnits.map((u) => (
+                      <option key={u.id} value={u.id}>{u.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddMemberModal(false)}
+                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={addingMember}
+                  className="px-5 py-2.5 rounded-xl bg-[#00205B] hover:bg-[#0038A8] text-white font-bold text-xs shadow flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  {addingMember && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Save Member</span>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

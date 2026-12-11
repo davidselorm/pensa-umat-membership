@@ -14,7 +14,7 @@ export async function GET() {
     const totalRes = await get<{ count: number }>('SELECT COUNT(*) as count FROM members');
     const pentecostRes = await get<{ count: number }>("SELECT COUNT(*) as count FROM members WHERE membership_status = 'Pentecost Member'");
     const associateRes = await get<{ count: number }>("SELECT COUNT(*) as count FROM members WHERE membership_status = 'Associate'");
-    const unassignedRes = await get<{ count: number }>('SELECT COUNT(*) as count FROM members WHERE family_unit_id IS NULL OR family_unit_id = ""');
+    const unassignedRes = await get<{ count: number }>("SELECT COUNT(*) as count FROM members WHERE family_unit_id IS NULL OR family_unit_id = ''");
 
     // Breakdown by Level
     const levelsRes = await query<{ year_level: string; count: number }>(`
