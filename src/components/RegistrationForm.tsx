@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   CheckCircle2,
   AlertCircle,
@@ -11,6 +12,7 @@ import {
   Church,
   ArrowRight
 } from 'lucide-react';
+import { CINEMA_EASE, TiltSpotlightCard } from './motion/MotionPrimitives';
 import {
   YEAR_LEVELS,
   MEMBERSHIP_STATUSES,
@@ -170,106 +172,120 @@ export default function RegistrationForm() {
 
   if (submittedData) {
     return (
-      <div className="bg-white rounded-3xl border border-[#00205B]/15 shadow-2xl overflow-hidden max-w-2xl mx-auto">
-        <div className="bg-gradient-to-r from-[#00205B] via-[#002B7F] to-[#04112B] p-6 sm:p-8 text-white">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#FACC15] text-[#00205B] flex items-center justify-center shrink-0 shadow-lg">
-              <CheckCircle2 className="w-7 h-7" />
-            </div>
-            <div>
-              <span className="text-[11px] uppercase tracking-widest font-extrabold text-[#FACC15] block">
-                Census Confirmation Pass
-              </span>
-              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                Registration Recorded
-              </h2>
-            </div>
-          </div>
-        </div>
-
-        <div className="p-6 sm:p-8 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 text-xs">
-            <span className="text-slate-500">Official Reference ID</span>
-            <span className="font-mono font-bold text-[#00205B] bg-[#EEF4FF] px-3 py-1 rounded-lg border border-[#0038A8]/20">
-              {submittedData.id}
-            </span>
-          </div>
-
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Welcome, <strong className="text-[#00205B]">{submittedData.form.full_name}</strong>. Your record has been securely filed with the PENSA UMaT Secretariat for Family Unit and ministry coordination.
-          </p>
-
-          <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFD] p-5 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5">
-              <div>
-                <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                  Full Name
-                </span>
-                <span className="font-bold text-[#00205B]">{submittedData.form.full_name}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                  Phone / WhatsApp
-                </span>
-                <span className="font-bold text-[#00205B]">{submittedData.form.phone}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                  Programme
-                </span>
-                <span className="font-bold text-[#00205B]">{submittedData.form.programme}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                  Year Level
-                </span>
-                <span className="font-bold text-[#00205B]">{submittedData.form.year_level}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                  Hall / Hostel
-                </span>
-                <span className="font-bold text-[#00205B]">{submittedData.form.hostel}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                  Status
-                </span>
-                <span className="font-bold text-[#00205B]">{submittedData.form.membership_status}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                  Department
-                </span>
-                <span className="font-bold text-[#00205B]">{submittedData.form.department}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                  Vacation Hometown
-                </span>
-                <span className="font-bold text-[#00205B]">{submittedData.form.home_location}</span>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.92, y: 24 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: CINEMA_EASE }}
+        className="max-w-2xl mx-auto"
+      >
+        <TiltSpotlightCard
+          maxTilt={4}
+          spotlightColor="rgba(250, 204, 21, 0.25)"
+          className="p-[2px] rounded-[2rem] holographic-gold-border shadow-2xl"
+        >
+          <div className="bg-white rounded-[calc(2rem-2px)] overflow-hidden">
+            <div className="bg-gradient-to-r from-[#020A1A] via-[#00205B] to-[#04112B] p-6 sm:p-8 text-white relative overflow-hidden">
+              <div className="absolute inset-0 bg-institutional-grid opacity-60 pointer-events-none" />
+              <div className="relative z-10 flex items-center gap-3.5">
+                <div className="w-12 h-12 rounded-2xl bg-[#FACC15] text-[#00205B] flex items-center justify-center shrink-0 shadow-lg">
+                  <CheckCircle2 className="w-7 h-7" />
+                </div>
+                <div>
+                  <span className="text-[11px] uppercase tracking-[0.2em] font-extrabold text-[#FACC15] block">
+                    Official Digital Census Pass
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                    Registration Recorded
+                  </h2>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setSubmittedData(null)}
-              className="px-5 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors"
-            >
-              Register Another Member
-            </button>
-            <Link
-              href="/family-units"
-              className="px-6 py-3 rounded-xl bg-[#00205B] hover:bg-[#0038A8] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
-            >
-              <span>Check Your Hostel Cell</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#FACC15]" />
-            </Link>
+            <div className="p-6 sm:p-8 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 text-xs">
+                <span className="text-slate-500">Official Reference ID</span>
+                <span className="font-mono font-bold text-[#00205B] bg-[#EEF4FF] px-3 py-1 rounded-lg border border-[#0038A8]/20">
+                  {submittedData.id}
+                </span>
+              </div>
+
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Welcome, <strong className="text-[#00205B]">{submittedData.form.full_name}</strong>. Your record has been securely filed with the PENSA UMaT Secretariat for Family Unit and ministry coordination.
+              </p>
+
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFD] p-5 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5">
+                  <div>
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      Full Name
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.form.full_name}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      Phone / WhatsApp
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.form.phone}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      Programme
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.form.programme}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      Year Level
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.form.year_level}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      Hall / Hostel
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.form.hostel}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      Status
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.form.membership_status}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      Department
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.form.department}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      Vacation Hometown
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.form.home_location}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setSubmittedData(null)}
+                  className="px-5 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors"
+                >
+                  Register Another Member
+                </button>
+                <Link
+                  href="/family-units"
+                  className="btn-sheen px-6 py-3 rounded-xl bg-[#00205B] hover:bg-[#0038A8] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors shadow-md"
+                >
+                  <span>Check Your Hostel Cell</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#FACC15]" />
+                </Link>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </TiltSpotlightCard>
+      </motion.div>
     );
   }
 
@@ -291,9 +307,10 @@ export default function RegistrationForm() {
           </span>
         </div>
         <div className="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-[#00205B] via-[#0038A8] to-[#FACC15] rounded-full transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
+          <motion.div
+            animate={{ width: `${progressPercent}%` }}
+            transition={{ type: 'spring', stiffness: 180, damping: 26 }}
+            className="h-full bg-gradient-to-r from-[#00205B] via-[#0038A8] to-[#FACC15] rounded-full"
           />
         </div>
       </div>
@@ -597,7 +614,7 @@ export default function RegistrationForm() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-[#00205B] text-sm font-extrabold transition-all disabled:opacity-60 flex items-center justify-center gap-2 order-1 sm:order-2 shadow-lg shadow-yellow-500/20 shrink-0"
+            className="btn-sheen w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-[#00205B] text-sm font-black transition-all disabled:opacity-60 flex items-center justify-center gap-2 order-1 sm:order-2 shadow-lg shadow-yellow-500/25 shrink-0 active:scale-[0.98]"
           >
             {submitting ? (
               <>

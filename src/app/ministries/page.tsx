@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Mic2,
   Tv,
@@ -14,8 +15,15 @@ import {
   GraduationCap,
   ArrowRight,
   Sparkles,
-  Clock
+  Clock,
 } from 'lucide-react';
+import {
+  CINEMA_EASE,
+  MaskedLine,
+  TiltSpotlightCard,
+  InteractiveStageSpotlight,
+  Reveal,
+} from '@/components/motion/MotionPrimitives';
 
 interface Ministry {
   id: string;
@@ -158,49 +166,56 @@ export default function MinistriesPage() {
       : MINISTRIES.filter((m) => m.category === activeCategory);
 
   return (
-    <div className="flex-1 bg-[#F8FAFD] pb-20">
+    <div className="flex-1 bg-[#F8FAFD] pb-20 overflow-x-hidden">
       {/* Header Banner */}
-      <section className="bg-[#04112B] text-white pt-16 pb-20 px-4 sm:px-6 lg:px-8 border-b border-white/10 relative overflow-hidden">
+      <section className="bg-[#020A1A] text-white pt-16 pb-24 px-4 sm:px-6 lg:px-8 border-b border-white/10 relative overflow-hidden">
         <div className="absolute inset-0 bg-institutional-grid pointer-events-none" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[640px] h-[280px] bg-[#0038A8]/35 blur-[120px] rounded-full pointer-events-none" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[680px] h-[300px] bg-[#0038A8]/35 blur-[130px] rounded-full pointer-events-none animate-aurora" />
+        <InteractiveStageSpotlight />
 
         <div className="max-w-4xl mx-auto text-center relative z-10">
-          <div className="inline-flex items-center gap-3 bg-[#00205B]/80 px-4 py-2 rounded-2xl border border-white/15 shadow-xl backdrop-blur-md mb-6">
-            <img
-              src="/images/cop-logo.png"
-              alt="The Church of Pentecost"
-              className="w-9 h-9 object-contain"
-            />
-            <div className="h-5 w-px bg-white/20" />
-            <img
-              src="/images/pensaumatofficial.jpg"
-              alt="Official PENSA UMaT Crest"
-              className="w-10 h-10 object-contain rounded-full ring-2 ring-[#FACC15]/40"
-            />
-            <div className="h-5 w-px bg-white/20" />
-            <img
-              src="/images/umat-logo.jpg"
-              alt="UMaT Crest"
-              className="w-8 h-8 object-contain rounded-md"
-            />
-          </div>
+          <Reveal direction="down" distance={16}>
+            <div className="inline-flex items-center gap-3 bg-[#00205B]/80 px-4 py-2 rounded-2xl border border-white/15 shadow-2xl backdrop-blur-xl mb-6">
+              <img
+                src="/images/cop-logo.png"
+                alt="The Church of Pentecost"
+                className="w-9 h-9 object-contain"
+              />
+              <div className="h-5 w-px bg-white/20" />
+              <img
+                src="/images/pensaumatofficial.jpg"
+                alt="Official PENSA UMaT Crest"
+                className="w-10 h-10 object-contain rounded-full ring-2 ring-[#FACC15]/50"
+              />
+              <div className="h-5 w-px bg-white/20" />
+              <img
+                src="/images/umat-logo.jpg"
+                alt="UMaT Crest"
+                className="w-8 h-8 object-contain rounded-md"
+              />
+            </div>
+          </Reveal>
 
           <div className="block">
-            <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-widest font-bold text-[#FACC15] bg-[#FACC15]/10 border border-[#FACC15]/30 px-3.5 py-1 rounded-full">
+            <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-extrabold text-[#FACC15] bg-[#FACC15]/10 border border-[#FACC15]/30 px-3.5 py-1 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" />
               Fellowship Arms of Service
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight mt-4 text-white">
-            Ministries &amp; Departments
+          <h1 className="text-4xl sm:text-6xl font-black tracking-[-0.03em] mt-4 text-white">
+            <MaskedLine delay={0.1}>
+              Ministries &amp; <span className="text-shimmer-gold">Departments</span>
+            </MaskedLine>
           </h1>
-          <p className="mt-4 text-white/80 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-            Every student carries a grace and a calling. Explore the 10 active departments within PENSA UMaT where you can serve God and sharpen your gifts.
-          </p>
+          <Reveal delay={0.22}>
+            <p className="mt-4 text-white/80 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+              Every student carries a grace and a calling. Explore the 10 active departments within PENSA UMaT where you can serve God and sharpen your gifts.
+            </p>
+          </Reveal>
 
-          {/* Filter Tabs (Scrollable on Mobile) */}
-          <div className="mt-8 flex items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-2 px-2">
+          {/* Liquid Sliding Category Filter Bar */}
+          <div className="mt-9 inline-flex items-center gap-1 bg-white/5 backdrop-blur-xl p-1.5 rounded-2xl border border-white/15 overflow-x-auto no-scrollbar max-w-full">
             {CATEGORIES.map((cat) => {
               const count =
                 cat.id === 'all'
@@ -210,16 +225,22 @@ export default function MinistriesPage() {
               return (
                 <button
                   key={cat.id}
+                  type="button"
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 inline-flex items-center gap-1.5 ${
-                    active
-                      ? 'bg-[#FACC15] text-[#00205B] shadow-md'
-                      : 'bg-white/10 text-white/85 hover:bg-white/15 border border-white/15'
+                  className={`relative px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors shrink-0 inline-flex items-center gap-1.5 ${
+                    active ? 'text-[#00205B]' : 'text-white/80 hover:text-white'
                   }`}
                 >
-                  <span>{cat.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="ministry-cat-pill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-xl bg-[#FACC15] shadow-lg"
+                    />
+                  )}
+                  <span className="relative z-10">{cat.label}</span>
                   <span
-                    className={`px-1.5 py-0.2 rounded-md text-[10px] font-extrabold tabular-nums ${
+                    className={`relative z-10 px-1.5 py-0.2 rounded-md text-[10px] font-black tabular-nums ${
                       active ? 'bg-[#00205B]/15 text-[#00205B]' : 'bg-white/10 text-white/75'
                     }`}
                   >
@@ -232,65 +253,77 @@ export default function MinistriesPage() {
         </div>
       </section>
 
-      {/* Ministries Grid */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filtered.map((min) => (
-            <div
-              key={min.id}
-              className="bg-white rounded-2xl border border-[#00205B]/10 shadow-sm hover:border-[#0038A8]/40 card-hover flex flex-col justify-between overflow-hidden group"
-            >
-              {/* Card Header Banner */}
-              <div className="h-52 relative overflow-hidden bg-[#04112B] flex flex-col justify-between p-5 text-white">
-                {min.image && (
-                  <img
-                    src={min.image}
-                    alt={min.name}
-                    loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                  />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#04112B] via-[#04112B]/55 to-[#04112B]/30" />
+      {/* Physics-Animated 3D Tilt Ministries Grid */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20">
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <AnimatePresence mode="popLayout">
+            {filtered.map((min, idx) => (
+              <motion.div
+                layout
+                key={min.id}
+                initial={{ opacity: 0, scale: 0.94, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.92 }}
+                transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.25), ease: CINEMA_EASE }}
+              >
+                <TiltSpotlightCard
+                  maxTilt={4.5}
+                  spotlightColor="rgba(250, 204, 21, 0.18)"
+                  className="bg-white rounded-3xl border border-[#00205B]/10 hover:border-[#FACC15]/80 shadow-md hover:shadow-2xl flex flex-col justify-between overflow-hidden group transition-all duration-300"
+                >
+                  {/* Card Header Photo */}
+                  <div className="h-56 relative overflow-hidden bg-[#04112B] flex flex-col justify-between p-5 text-white">
+                    {min.image && (
+                      <img
+                        src={min.image}
+                        alt={min.name}
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.85] group-hover:brightness-105 group-hover:scale-110 transition-all duration-700 ease-out"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#020A1A] via-[#04112B]/45 to-[#04112B]/25" />
 
-                <div className="relative z-10 flex items-center justify-between gap-2">
-                  <div className="w-10 h-10 rounded-xl bg-[#00205B]/85 backdrop-blur-md border border-white/15 flex items-center justify-center shadow">
-                    {min.icon}
+                    <div className="relative z-10 flex items-center justify-between gap-2">
+                      <div className="w-11 h-11 rounded-2xl bg-[#00205B]/85 backdrop-blur-md border border-white/15 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                        {min.icon}
+                      </div>
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-lg bg-[#04112B]/85 backdrop-blur-md border border-white/15 text-[#FACC15]">
+                        {min.badge}
+                      </span>
+                    </div>
+
+                    <div className="relative z-10">
+                      <h3 className="text-xl sm:text-2xl font-black text-white group-hover:text-[#FACC15] transition-colors tracking-tight">
+                        {min.name}
+                      </h3>
+                    </div>
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#04112B]/85 backdrop-blur-md border border-white/15 text-[#FACC15]">
-                    {min.badge}
-                  </span>
-                </div>
 
-                <div className="relative z-10">
-                  <h3 className="text-lg sm:text-xl font-extrabold text-white group-hover:text-[#FACC15] transition-colors tracking-tight">
-                    {min.name}
-                  </h3>
-                </div>
-              </div>
+                  {/* Card Body */}
+                  <div className="p-6 flex-1 flex flex-col justify-between text-xs">
+                    <p className="leading-relaxed mb-5 text-slate-600 text-xs sm:text-sm">
+                      {min.description}
+                    </p>
 
-              {/* Card Body */}
-              <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between text-xs">
-                <p className="leading-relaxed mb-5 text-slate-600 text-xs sm:text-sm">
-                  {min.description}
-                </p>
-
-                <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-1.5 text-xs text-[#00205B] font-semibold">
-                    <Clock className="w-3.5 h-3.5 text-[#0038A8] shrink-0" />
-                    <span>{min.schedule}</span>
-                  </span>
-                  <Link
-                    href="/register"
-                    className="px-4 py-2 rounded-xl bg-[#00205B] hover:bg-[#0038A8] text-white font-bold text-xs inline-flex items-center gap-1.5 self-start sm:self-auto transition-colors shadow-sm shrink-0 group/btn"
-                  >
-                    <span>Join Department</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#FACC15] group-hover/btn:translate-x-0.5 transition-transform" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+                    <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <span className="inline-flex items-center gap-1.5 text-xs text-[#00205B] font-bold">
+                        <Clock className="w-3.5 h-3.5 text-[#0038A8] shrink-0" />
+                        <span>{min.schedule}</span>
+                      </span>
+                      <Link
+                        href="/register"
+                        className="btn-sheen px-4 py-2.5 rounded-xl bg-[#00205B] hover:bg-[#0038A8] text-white font-extrabold text-xs inline-flex items-center gap-1.5 self-start sm:self-auto transition-colors shadow-md shrink-0 group/btn"
+                      >
+                        <span>Join Department</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#FACC15] group-hover/btn:translate-x-0.5 transition-transform" />
+                      </Link>
+                    </div>
+                  </div>
+                </TiltSpotlightCard>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </section>
     </div>
   );

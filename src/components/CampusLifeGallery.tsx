@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Camera,
   X,
@@ -10,8 +11,9 @@ import {
   ExternalLink,
   ChevronLeft,
   ChevronRight,
-  ArrowUpRight
+  ArrowUpRight,
 } from 'lucide-react';
+import { CINEMA_EASE, Reveal, TiltSpotlightCard } from './motion/MotionPrimitives';
 
 interface GalleryItem {
   id: string;
@@ -23,21 +25,10 @@ interface GalleryItem {
   caption: string;
   badge: string;
   fbUrl: string;
+  bentoSpan: string;
 }
 
 const GALLERY_ITEMS: GalleryItem[] = [
-  {
-    id: 'gallery-1',
-    title: 'Freshers Akwaaba Service',
-    tag: 'community',
-    date: 'Semester Matriculation Season',
-    venue: 'UMaT Main Auditorium',
-    image: '/images/fb/freshers-akwaaba.jpg',
-    caption:
-      'Welcoming newly admitted freshmen into the PENSA UMaT family — assigning residential cell leaders, course tutorial seniors, and prayer partners.',
-    badge: 'Akwaaba Service',
-    fbUrl: 'https://www.facebook.com/share/p/1Db7dTHSWs/',
-  },
   {
     id: 'gallery-2',
     title: 'Climax of Challenge Conference',
@@ -49,6 +40,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
       "The glorious climax of CHALLENGE '26 campus conference. Over 1,200 students experiencing spiritual revival, fire impartation, and breakthrough.",
     badge: "Challenge '26",
     fbUrl: 'https://www.facebook.com/share/p/1CQmU7BMCb/',
+    bentoSpan: 'lg:col-span-7 lg:row-span-2',
   },
   {
     id: 'gallery-3',
@@ -61,6 +53,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
       "Students pressing into God's presence in intimate worship. Hearts aligned and spirits lifted in the house of the Lord.",
     badge: 'Divine Worship',
     fbUrl: 'https://www.facebook.com/share/p/152kAKRodcK/',
+    bentoSpan: 'lg:col-span-5',
   },
   {
     id: 'gallery-4',
@@ -73,6 +66,20 @@ const GALLERY_ITEMS: GalleryItem[] = [
       'The Heralds of Zion ministering anointed praise, powerful choral arrangements, and prophetic worship across campus gatherings.',
     badge: 'Music Ministry',
     fbUrl: 'https://www.facebook.com/share/p/1A7dt482v9/',
+    bentoSpan: 'lg:col-span-5',
+  },
+  {
+    id: 'gallery-1',
+    title: 'Freshers Akwaaba Service',
+    tag: 'community',
+    date: 'Semester Matriculation Season',
+    venue: 'UMaT Main Auditorium',
+    image: '/images/fb/freshers-akwaaba.jpg',
+    caption:
+      'Welcoming newly admitted freshmen into the PENSA UMaT family — assigning residential cell leaders, course tutorial seniors, and prayer partners.',
+    badge: 'Akwaaba Service',
+    fbUrl: 'https://www.facebook.com/share/p/1Db7dTHSWs/',
+    bentoSpan: 'lg:col-span-4',
   },
   {
     id: 'gallery-5',
@@ -85,6 +92,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
       'A sound of joyful praise filling the auditorium as students celebrate the faithfulness and goodness of God on campus.',
     badge: 'Praise Ministry',
     fbUrl: 'https://www.facebook.com/share/p/1JUgLkmFUa/',
+    bentoSpan: 'lg:col-span-4',
   },
   {
     id: 'gallery-6',
@@ -97,18 +105,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
       'Fervent adoration, intercession for semester examinations, and deep spiritual renewal during Friday night encounters.',
     badge: 'Dunamis Vigil',
     fbUrl: 'https://www.facebook.com/share/p/192fvFbf2w/',
-  },
-  {
-    id: 'gallery-7',
-    title: 'Challenge Conference Revival Night',
-    tag: 'conferences',
-    date: 'Day 2 Revival Encounters',
-    venue: 'UMaT Main Auditorium',
-    image: '/images/fb/challenge-day2.jpg',
-    caption:
-      'Spiritual revival and Holy Ghost impartation as students dedicate their academic journey and future careers to Christ.',
-    badge: 'Conference Revival',
-    fbUrl: 'https://www.facebook.com/share/p/1FjMj1pfn8/',
+    bentoSpan: 'lg:col-span-4',
   },
   {
     id: 'gallery-8',
@@ -121,6 +118,20 @@ const GALLERY_ITEMS: GalleryItem[] = [
       'Through choreography, spoken word, and dramatic ministration, the living gospel is proclaimed powerfully on the campus stage.',
     badge: 'Creative Arts',
     fbUrl: 'https://www.facebook.com/share/p/19x1uf6tFc/',
+    bentoSpan: 'lg:col-span-6',
+  },
+  {
+    id: 'gallery-7',
+    title: 'Challenge Conference Revival Night',
+    tag: 'conferences',
+    date: 'Day 2 Revival Encounters',
+    venue: 'UMaT Main Auditorium',
+    image: '/images/fb/challenge-day2.jpg',
+    caption:
+      'Spiritual revival and Holy Ghost impartation as students dedicate their academic journey and future careers to Christ.',
+    badge: 'Conference Revival',
+    fbUrl: 'https://www.facebook.com/share/p/1FjMj1pfn8/',
+    bentoSpan: 'lg:col-span-6',
   },
   {
     id: 'gallery-9',
@@ -133,6 +144,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
       'Living out Colossians 1:27 — equipping engineering and science students with Kingdom character and academic excellence.',
     badge: 'Fellowship Motto',
     fbUrl: 'https://www.facebook.com/share/p/1ARVVH5EGJ/',
+    bentoSpan: 'lg:col-span-4',
   },
   {
     id: 'gallery-10',
@@ -142,9 +154,10 @@ const GALLERY_ITEMS: GalleryItem[] = [
     venue: 'Auditorium Forecourt',
     image: '/images/fb/arrival-moments.jpg',
     caption:
-      "Early-bird students arriving with Bibles, warm brotherhood, and expectant hearts before Sunday Divine Service.",
+      'Early-bird students arriving with Bibles, warm brotherhood, and expectant hearts before Sunday Divine Service.',
     badge: 'Campus Fellowship',
     fbUrl: 'https://www.facebook.com/share/p/1F2qYPHU7E/',
+    bentoSpan: 'lg:col-span-4',
   },
   {
     id: 'gallery-11',
@@ -157,6 +170,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
       'Connecting undergraduate students with distinguished PENSA UMaT alumni and seasoned industry professionals.',
     badge: 'Alumni Guild',
     fbUrl: 'https://www.facebook.com/share/p/1DziQVgaxM/',
+    bentoSpan: 'lg:col-span-4',
   },
 ];
 
@@ -197,224 +211,284 @@ export default function CampusLifeGallery() {
 
   return (
     <div className="w-full">
-      {/* Section Header & Filter Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-5">
+      {/* Header & Liquid Sliding Filter Bar */}
+      <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between mb-9 gap-5">
         <div>
-          <div className="inline-flex items-center gap-2 text-xs uppercase font-extrabold text-[#DC2626] tracking-widest mb-2">
+          <div className="inline-flex items-center gap-2 text-xs uppercase font-extrabold text-[#DC2626] tracking-[0.2em] mb-2">
             <Camera className="w-3.5 h-3.5" />
-            <span>Campus Chronicle</span>
+            <span>Editorial Photo Archive</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-black text-[#00205B] tracking-tight">
+          <h2 className="text-3xl sm:text-5xl font-black text-[#00205B] tracking-tight">
             Life at PENSA UMaT
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1.5 max-w-xl">
-            Moments from Sunday worship, Dunamis prayer vigils, Challenge conferences, and student fellowship in Tarkwa.
+          <p className="text-xs sm:text-sm text-slate-600 mt-2 max-w-xl">
+            Every moment captured from our auditorium services, prayer encounters, creative arts, and campus fellowship in Tarkwa.
           </p>
         </div>
 
-        {/* Mobile-friendly Horizontal Scrollable Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+        {/* Liquid Spring Filter Pills */}
+        <div className="flex items-center gap-1 bg-white p-1.5 rounded-2xl border border-[#00205B]/10 shadow-sm overflow-x-auto no-scrollbar max-w-full">
           {CATEGORIES.map((c) => {
             const active = filter === c.id;
             return (
               <button
                 key={c.id}
+                type="button"
                 onClick={() => {
                   setFilter(c.id);
                   setActiveIndex(null);
                 }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
-                  active
-                    ? 'bg-[#00205B] text-[#FACC15] shadow-md'
-                    : 'bg-white border border-[#00205B]/15 text-[#00205B] hover:border-[#0038A8]/40 hover:bg-[#EEF4FF]/60'
+                className={`relative px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors shrink-0 ${
+                  active ? 'text-[#FACC15]' : 'text-[#00205B]/75 hover:text-[#00205B]'
                 }`}
               >
-                {c.label}
+                {active && (
+                  <motion.span
+                    layoutId="gallery-active-pill"
+                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    className="absolute inset-0 rounded-xl bg-[#00205B] shadow-md"
+                  />
+                )}
+                <span className="relative z-10">{c.label}</span>
               </button>
             );
           })}
         </div>
-      </div>
+      </Reveal>
 
-      {/* Editorial Photo Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filtered.map((item, idx) => (
-          <button
-            type="button"
-            key={item.id}
-            onClick={() => setActiveIndex(idx)}
-            className="group text-left rounded-2xl overflow-hidden border border-[#00205B]/10 bg-white shadow-sm hover:border-[#0038A8]/40 flex flex-col justify-between card-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0038A8]"
-          >
-            {/* Photo Frame */}
-            <div className="aspect-[16/11] w-full relative overflow-hidden bg-[#04112B]">
-              <img
-                src={item.image}
-                alt={item.title}
-                loading="lazy"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#04112B]/90 via-[#04112B]/20 to-transparent" />
+      {/* Asymmetric Magazine Bento Mosaic with Layout Physics */}
+      <motion.div
+        layout
+        className={`grid grid-cols-1 sm:grid-cols-2 ${
+          filter === 'all'
+            ? 'lg:grid-cols-12 auto-rows-[255px]'
+            : 'lg:grid-cols-3 auto-rows-[290px]'
+        } gap-4 sm:gap-5`}
+      >
+        <AnimatePresence mode="popLayout">
+          {filtered.map((item, idx) => (
+            <motion.div
+              layout
+              key={item.id}
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.45, delay: Math.min(idx * 0.04, 0.25), ease: CINEMA_EASE }}
+              className={filter === 'all' ? item.bentoSpan : 'col-span-1'}
+            >
+              <TiltSpotlightCard
+                maxTilt={5.5}
+                spotlightColor="rgba(250, 204, 21, 0.28)"
+                onClick={() => setActiveIndex(idx)}
+                className="group cursor-pointer rounded-3xl overflow-hidden border border-[#00205B]/15 hover:border-[#FACC15]/80 bg-[#04112B] shadow-md hover:shadow-2xl transition-all duration-500 h-full"
+              >
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover object-center brightness-[0.88] group-hover:brightness-105 group-hover:scale-110 transition-all duration-700 ease-out"
+                />
 
-              <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#04112B]/80 backdrop-blur-md text-[#FACC15] border border-white/15">
-                  {item.badge}
-                </span>
-                <span className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-md text-white flex items-center justify-center group-hover:bg-[#FACC15] group-hover:text-[#00205B] transition-colors">
-                  <ArrowUpRight className="w-4 h-4" />
-                </span>
-              </div>
+                {/* Cinematic Gradient Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#020A1A] via-[#04112B]/30 to-transparent opacity-90 group-hover:opacity-80 transition-opacity duration-500" />
 
-              <div className="absolute bottom-3.5 left-4 right-4 text-white">
-                <span className="text-[11px] text-white/75 flex items-center gap-1.5 font-medium mb-1">
-                  <Calendar className="w-3 h-3 text-[#FACC15]" />
-                  <span>{item.date}</span>
-                </span>
-                <h3 className="text-base font-extrabold text-white group-hover:text-[#FACC15] transition-colors line-clamp-1">
-                  {item.title}
-                </h3>
-              </div>
-            </div>
-
-            {/* Caption & Venue Footer */}
-            <div className="p-4 sm:p-5 bg-white text-xs flex-1 flex flex-col justify-between w-full">
-              <p className="line-clamp-2 leading-relaxed text-slate-600 mb-4">{item.caption}</p>
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold">
-                <span className="flex items-center gap-1.5 text-slate-600">
-                  <MapPin className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
-                  <span className="truncate">{item.venue}</span>
-                </span>
-                <span className="text-[#0038A8] group-hover:text-[#DC2626] transition-colors shrink-0">
-                  Inspect &rarr;
-                </span>
-              </div>
-            </div>
-          </button>
-        ))}
-      </div>
-
-      {/* Lightbox Modal with Prev/Next Controls */}
-      {activeItem && activeIndex !== null && (
-        <div
-          onClick={() => setActiveIndex(null)}
-          className="fixed inset-0 z-50 bg-[#04112B]/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-white/20 flex flex-col max-h-[92vh]"
-          >
-            {/* Stage */}
-            <div className="relative h-72 sm:h-[420px] bg-[#04112B] flex items-center justify-center overflow-hidden">
-              <img
-                src={activeItem.image}
-                alt={activeItem.title}
-                className="w-full h-full object-contain object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#04112B]/90 via-transparent to-[#04112B]/30 pointer-events-none" />
-
-              {/* Top Bar */}
-              <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
-                <div className="flex items-center gap-2 bg-[#04112B]/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15">
-                  <img src="/images/cop-logo.png" alt="COP" className="w-4 h-4 object-contain" />
-                  <img
-                    src="/images/pensaumatofficial.jpg"
-                    alt="PENSA UMaT"
-                    className="w-4 h-4 object-contain rounded-full"
-                  />
-                  <span className="text-[10px] font-bold text-[#FACC15] tracking-wider uppercase">
-                    {activeIndex + 1} / {filtered.length}
+                {/* Top Floating Row */}
+                <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#04112B]/80 backdrop-blur-md text-[#FACC15] border border-white/15">
+                    {item.badge}
+                  </span>
+                  <span className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white flex items-center justify-center group-hover:bg-[#FACC15] group-hover:text-[#00205B] group-hover:scale-110 transition-all duration-300 shadow-lg">
+                    <ArrowUpRight className="w-4 h-4" />
                   </span>
                 </div>
 
-                <button
-                  onClick={() => setActiveIndex(null)}
-                  className="p-2 rounded-full bg-[#04112B]/80 hover:bg-[#DC2626] text-white border border-white/15 transition-colors"
-                  aria-label="Close modal"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+                {/* Bottom Kinetic Caption Drawer */}
+                <div className="absolute inset-x-0 bottom-0 p-5 z-10 text-white">
+                  <div className="flex items-center gap-3 text-[11px] text-white/75 font-semibold mb-1.5">
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="w-3 h-3 text-[#FACC15]" />
+                      {item.date}
+                    </span>
+                    <span className="hidden sm:inline-flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-[#DC2626]" />
+                      {item.venue}
+                    </span>
+                  </div>
 
-              {/* Prev / Next Navigation */}
-              {filtered.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={goPrev}
-                    aria-label="Previous photo"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-[#04112B]/75 hover:bg-[#FACC15] text-white hover:text-[#00205B] border border-white/15 transition-colors z-10"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={goNext}
-                    aria-label="Next photo"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-[#04112B]/75 hover:bg-[#FACC15] text-white hover:text-[#00205B] border border-white/15 transition-colors z-10"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </>
-              )}
+                  <h3 className="text-base sm:text-lg font-black text-white group-hover:text-[#FACC15] transition-colors leading-snug line-clamp-1">
+                    {item.title}
+                  </h3>
 
-              {/* Title */}
-              <div className="absolute bottom-4 left-5 right-5 text-white z-10">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-[#FACC15] block mb-1">
-                  {activeItem.badge}
-                </span>
-                <h2 className="text-lg sm:text-2xl font-black text-white leading-tight">
-                  {activeItem.title}
-                </h2>
-              </div>
-            </div>
+                  <p className="text-xs text-white/75 mt-1.5 line-clamp-2 max-h-0 opacity-0 group-hover:max-h-16 group-hover:opacity-100 transition-all duration-500 overflow-hidden leading-relaxed">
+                    {item.caption}
+                  </p>
+                </div>
+              </TiltSpotlightCard>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </motion.div>
 
-            {/* Details */}
-            <div className="p-5 sm:p-7 space-y-4 overflow-y-auto">
-              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pb-3 border-b border-slate-100">
-                <span className="flex items-center gap-1.5 font-bold text-[#00205B]">
-                  <Calendar className="w-4 h-4 text-[#DC2626]" />
-                  <span>{activeItem.date}</span>
-                </span>
-                <span className="flex items-center gap-1.5 font-bold text-[#00205B]">
-                  <MapPin className="w-4 h-4 text-[#0038A8]" />
-                  <span>{activeItem.venue}</span>
-                </span>
-              </div>
+      {/* Full-Screen Cinema Lightbox with Live Filmstrip Picker */}
+      <AnimatePresence>
+        {activeItem && activeIndex !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setActiveIndex(null)}
+            className="fixed inset-0 z-[80] bg-[#020A1A]/92 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              transition={{ duration: 0.35, ease: CINEMA_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-white/20 flex flex-col max-h-[94vh]"
+            >
+              {/* Photo Stage */}
+              <div className="relative h-72 sm:h-[430px] bg-[#020A1A] flex items-center justify-center overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={activeItem.id}
+                    src={activeItem.image}
+                    alt={activeItem.title}
+                    initial={{ opacity: 0, scale: 1.05 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.35, ease: CINEMA_EASE }}
+                    className="w-full h-full object-contain object-center"
+                  />
+                </AnimatePresence>
 
-              <p className="leading-relaxed text-slate-700 text-xs sm:text-sm">
-                {activeItem.caption}
-              </p>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#020A1A]/90 via-transparent to-[#020A1A]/35 pointer-events-none" />
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                <a
-                  href={activeItem.fbUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-[#0038A8] hover:text-[#00205B] font-bold"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Original Facebook Post</span>
-                </a>
+                {/* Top Overlay */}
+                <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
+                  <div className="flex items-center gap-2 bg-[#04112B]/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15">
+                    <img src="/images/cop-logo.png" alt="COP" className="w-4 h-4 object-contain" />
+                    <img
+                      src="/images/pensaumatofficial.jpg"
+                      alt="PENSA UMaT"
+                      className="w-4 h-4 object-contain rounded-full"
+                    />
+                    <span className="text-[11px] font-extrabold text-[#FACC15] tracking-wider uppercase tabular-nums">
+                      {activeIndex + 1} / {filtered.length}
+                    </span>
+                  </div>
 
-                <div className="flex items-center gap-2">
                   <button
                     onClick={() => setActiveIndex(null)}
-                    className="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold"
+                    className="p-2 rounded-full bg-[#04112B]/85 hover:bg-[#DC2626] text-white border border-white/15 transition-colors"
+                    aria-label="Close modal"
                   >
-                    Close
+                    <X className="w-4 h-4" />
                   </button>
-                  <Link
-                    href="/register"
-                    onClick={() => setActiveIndex(null)}
-                    className="px-5 py-2 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-[#00205B] font-extrabold text-xs shadow-sm"
-                  >
-                    Complete Census
-                  </Link>
+                </div>
+
+                {/* Prev / Next */}
+                {filtered.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      aria-label="Previous photo"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-[#04112B]/80 hover:bg-[#FACC15] text-white hover:text-[#00205B] border border-white/15 transition-colors z-10"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      aria-label="Next photo"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-[#04112B]/80 hover:bg-[#FACC15] text-white hover:text-[#00205B] border border-white/15 transition-colors z-10"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
+
+                {/* Title */}
+                <div className="absolute bottom-4 left-5 right-5 text-white z-10">
+                  <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#FACC15] block mb-1">
+                    {activeItem.badge}
+                  </span>
+                  <h2 className="text-lg sm:text-2xl font-black text-white leading-tight">
+                    {activeItem.title}
+                  </h2>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
+
+              {/* Filmstrip Thumbnail Picker */}
+              {filtered.length > 1 && (
+                <div className="bg-[#04112B] px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-t border-white/10">
+                  {filtered.map((thumb, i) => (
+                    <button
+                      key={thumb.id}
+                      type="button"
+                      onClick={() => setActiveIndex(i)}
+                      className={`relative w-14 h-10 rounded-lg overflow-hidden shrink-0 border-2 transition-all ${
+                        i === activeIndex
+                          ? 'border-[#FACC15] scale-105 opacity-100'
+                          : 'border-transparent opacity-50 hover:opacity-85'
+                      }`}
+                    >
+                      <img src={thumb.image} alt={thumb.title} className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Details Footer */}
+              <div className="p-5 sm:p-6 space-y-4 overflow-y-auto">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pb-3 border-b border-slate-100">
+                  <span className="flex items-center gap-1.5 font-bold text-[#00205B]">
+                    <Calendar className="w-4 h-4 text-[#DC2626]" />
+                    <span>{activeItem.date}</span>
+                  </span>
+                  <span className="flex items-center gap-1.5 font-bold text-[#00205B]">
+                    <MapPin className="w-4 h-4 text-[#0038A8]" />
+                    <span>{activeItem.venue}</span>
+                  </span>
+                </div>
+
+                <p className="leading-relaxed text-slate-700 text-xs sm:text-sm">
+                  {activeItem.caption}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                  <a
+                    href={activeItem.fbUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-[#0038A8] hover:text-[#00205B] font-bold"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Original Facebook Post</span>
+                  </a>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setActiveIndex(null)}
+                      className="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold"
+                    >
+                      Close
+                    </button>
+                    <Link
+                      href="/register"
+                      onClick={() => setActiveIndex(null)}
+                      className="px-5 py-2 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-[#00205B] font-extrabold text-xs shadow-sm btn-sheen"
+                    >
+                      Complete Census
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

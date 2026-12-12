@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import {
   Users,
   ShieldCheck,
@@ -608,7 +609,7 @@ export default function DashboardPage() {
             </button>
             <button
               onClick={() => setShowAddMemberModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-[#00205B] font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-2 transition-all active:scale-95"
+              className="btn-sheen px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-[#00205B] font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-2 transition-all active:scale-95"
             >
               <UserPlus className="w-4 h-4" />
               <span>Add Member</span>
@@ -705,55 +706,37 @@ export default function DashboardPage() {
         </button>
       </div>
 
-      {/* Segmented Pill Tabs Navigation */}
+      {/* Liquid Segmented Pill Tabs Navigation */}
       <div className="bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-1.5 mb-6 overflow-x-auto no-scrollbar">
-        <button
-          onClick={() => setActiveTab('directory')}
-          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all shrink-0 ${
-            activeTab === 'directory'
-              ? 'bg-[#00205B] text-[#FACC15] shadow-sm'
-              : 'text-slate-600 hover:text-[#00205B] hover:bg-slate-50'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>Members Directory ({members.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('family_units')}
-          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all shrink-0 ${
-            activeTab === 'family_units'
-              ? 'bg-[#00205B] text-[#FACC15] shadow-sm'
-              : 'text-slate-600 hover:text-[#00205B] hover:bg-slate-50'
-          }`}
-        >
-          <Building className="w-4 h-4" />
-          <span>Family Units ({familyUnits.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('analytics')}
-          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all shrink-0 ${
-            activeTab === 'analytics'
-              ? 'bg-[#00205B] text-[#FACC15] shadow-sm'
-              : 'text-slate-600 hover:text-[#00205B] hover:bg-slate-50'
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-          <span>Demographics</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('security')}
-          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all shrink-0 ${
-            activeTab === 'security'
-              ? 'bg-[#00205B] text-[#FACC15] shadow-sm'
-              : 'text-slate-600 hover:text-[#00205B] hover:bg-slate-50'
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4" />
-          <span>Executives &amp; DB</span>
-        </button>
+        {[
+          { id: 'directory' as const, label: `Members Directory (${members.length})`, icon: <Users className="w-4 h-4" /> },
+          { id: 'family_units' as const, label: `Family Units (${familyUnits.length})`, icon: <Building className="w-4 h-4" /> },
+          { id: 'analytics' as const, label: 'Demographics', icon: <Layers className="w-4 h-4" /> },
+          { id: 'security' as const, label: 'Executives & DB', icon: <ShieldCheck className="w-4 h-4" /> },
+        ].map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`relative py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-colors shrink-0 ${
+                active ? 'text-[#FACC15]' : 'text-slate-600 hover:text-[#00205B]'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="dashboard-tab-pill"
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-[#00205B] shadow-md"
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-2">
+                {tab.icon}
+                <span>{tab.label}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* ===================== TAB 1: MEMBERS DIRECTORY ===================== */}
