@@ -11,352 +11,399 @@ import {
   Compass,
   ArrowRight,
   Award,
-  Flame,
   CheckCircle2,
-  Calendar,
   Sparkles,
-  BookOpen,
   Church,
   ChevronRight,
-  GraduationCap,
-  Heart,
-  Music,
-  Tv
+  ChevronLeft,
+  Camera
 } from 'lucide-react';
 
-export default function HomePage() {
-  // Hero Background Carousel
-  const heroSlides = [
-    {
-      image: '/images/fb/challenge-climax.jpg',
-      caption: 'The Climax of Challenge \'26 &bull; UMaT Main Auditorium',
-    },
-    {
-      image: '/images/fb/worship-adoration.jpg',
-      caption: 'Deep Campus Worship & Prophetic Adoration',
-    },
-    {
-      image: '/images/fb/heralds-of-zion.jpg',
-      caption: 'Heralds of Zion &bull; Sounds from Heaven',
-    },
-    {
-      image: '/images/fb/in-his-presence.jpg',
-      caption: 'Dunamis Encounters &bull; Hearts Aligned with God',
-    },
-  ];
+const HERO_SLIDES = [
+  {
+    image: '/images/fb/challenge-climax.jpg',
+    caption: "The Climax of Challenge '26 • UMaT Main Auditorium",
+  },
+  {
+    image: '/images/fb/worship-adoration.jpg',
+    caption: 'Deep Campus Worship & Prophetic Adoration',
+  },
+  {
+    image: '/images/fb/heralds-of-zion.jpg',
+    caption: 'Heralds of Zion • Music & Prophetic Praise',
+  },
+  {
+    image: '/images/fb/in-his-presence.jpg',
+    caption: 'Dunamis Friday Encounters • Hearts Aligned with God',
+  },
+];
 
+const WEEKLY_SERVICES = [
+  {
+    title: 'Sunday Divine Service',
+    badge: 'Main Gathering',
+    time: '7:30 AM & 9:30 AM (2 Sessions)',
+    venue: 'UMaT Main Auditorium',
+    desc: 'High praises, anointed worship, sound biblical exposition, and warm fellowship.',
+    image: '/images/fb/worship-adoration.jpg',
+  },
+  {
+    title: 'Midweek Teaching Service',
+    badge: 'Word & Miracles',
+    time: 'Wednesdays • 6:30 PM – 8:15 PM',
+    venue: 'Campus Fellowship Center',
+    desc: 'Systematic doctrinal grounding, practical Christian student living, and prayer.',
+    image: '/images/fb/hope-of-glory.jpg',
+  },
+  {
+    title: 'Dunamis Prayer Vigils',
+    badge: 'Holy Ghost Encounter',
+    time: 'Fridays • 9:00 PM (Bi-Weekly)',
+    venue: 'Auditorium / Fellowship Center',
+    desc: 'Fervent intercession, academic breakthrough prayers, and spiritual renewal.',
+    image: '/images/fb/in-his-presence.jpg',
+  },
+  {
+    title: 'Residential Family Units',
+    badge: 'Hostel Cells',
+    time: 'Sundays • 4:30 PM – 5:30 PM',
+    venue: 'KT Hall, Chamber & Off-Campus',
+    desc: 'Pastoral care, interactive Bible discussions, and close brotherhood in your hall.',
+    image: '/images/fb/arrival-moments.jpg',
+  },
+];
+
+const FEATURED_MINISTRIES = [
+  {
+    name: 'Heralds of Zion (Music)',
+    role: 'Praise & Prophetic Worship',
+    image: '/images/fb/heralds-of-zion.jpg',
+    desc: 'Leading the campus in high praises, choral ministration, and intimate worship.',
+  },
+  {
+    name: 'Creative Arts & Drama',
+    role: 'Theater & Choreography',
+    image: '/images/fb/drama-dance.jpg',
+    desc: 'Proclaiming the living gospel through stage drama, choreography, and spoken word.',
+  },
+  {
+    name: 'Prayer Force & Missions',
+    role: 'Intercession & Evangelism',
+    image: '/images/fb/challenge-day2.jpg',
+    desc: 'Standing in the gap for students and taking Christ to Tarkwa communities.',
+  },
+  {
+    name: 'Professional Guild (PPG)',
+    role: 'Engineering & Alumni Mentorship',
+    image: '/images/fb/alumni-spotlight.jpg',
+    desc: 'Bridging undergraduate engineering & science training with accomplished alumni.',
+  },
+];
+
+export default function HomePage() {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 6000);
+      setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 6500);
     return () => clearInterval(timer);
-  }, [heroSlides.length]);
+  }, []);
 
   const stats = [
-    { label: 'Student Members', value: '1,200+', icon: <Users className="w-4 h-4 text-yellow-400" /> },
-    { label: 'Campus Residential Units', value: '4 Cells', icon: <Compass className="w-4 h-4 text-red-500" /> },
-    { label: 'Fellowship Ministries', value: '10 Arms', icon: <Award className="w-4 h-4 text-yellow-400" /> },
-    { label: 'Sunday Divine Sessions', value: '2 Services', icon: <Church className="w-4 h-4 text-white" /> },
-  ];
-
-  const weeklyServices = [
-    {
-      title: 'Sunday Divine Service',
-      badge: 'Main Worship Gathering',
-      time: 'Session 1: 07:30 AM &bull; Session 2: 09:30 AM',
-      venue: 'UMaT Main Auditorium',
-      desc: 'High praises, anointed prophetic worship, life-transforming Word ministration, and communion.',
-      image: '/images/fb/worship-adoration.jpg',
-    },
-    {
-      title: 'Midweek Teaching & Miracle Service',
-      badge: 'Bible Exposition',
-      time: 'Wednesdays &bull; 6:30 PM &ndash; 8:15 PM',
-      venue: 'Campus Fellowship Center',
-      desc: 'Systematic expository Bible study, practical student life discussions, spiritual warfare, and miracles.',
-      image: '/images/fb/hope-of-glory.jpg',
-    },
-    {
-      title: 'Dunamis Friday Encounters',
-      badge: 'Holy Ghost Vigils',
-      time: 'Fridays &bull; 9:00 PM (Bi-Weekly)',
-      venue: 'Auditorium / Fellowship Center',
-      desc: 'Intense Holy Ghost prayer vigils, revival impartation, semester examination intercession, and breakthroughs.',
-      image: '/images/fb/in-his-presence.jpg',
-    },
-    {
-      title: 'Residential Family Units',
-      badge: 'Hostel Fellowships',
-      time: 'Sundays &bull; 4:30 PM &ndash; 5:30 PM',
-      venue: 'KT Hall, Chamber &amp; Off-Campus Cells',
-      desc: 'Close-knit fellowship, pastoral check-ins, prayer walks, and academic brotherhood right where you live.',
-      image: '/images/fb/arrival-moments.jpg',
-    },
-  ];
-
-  const featuredMinistries = [
-    {
-      name: 'Heralds of Zion (Music Ministry)',
-      role: 'Praise & Prophetic Worship',
-      image: '/images/fb/heralds-of-zion.jpg',
-      desc: 'Leading the campus in high praises, intimate worship, and anointed choral presentations.',
-    },
-    {
-      name: 'Creative Arts & Christian Drama',
-      role: 'Drama & Choreography',
-      image: '/images/fb/drama-dance.jpg',
-      desc: 'Communicating the living gospel through inspiring drama, choreography, and spoken word.',
-    },
-    {
-      name: 'Prayer Force & Missions',
-      role: 'Intercession & Soul Winning',
-      image: '/images/fb/challenge-day2.jpg',
-      desc: 'Standing in the gap for students, semester exams, and evangelizing Tarkwa mining communities.',
-    },
-    {
-      name: 'Professional Guild & Alumni',
-      role: 'Industry & Engineering Mentorship',
-      image: '/images/fb/alumni-spotlight.jpg',
-      desc: 'Connecting engineering and science undergraduates with accomplished PENSA alumni mentors.',
-    },
+    { label: 'Active Student Members', value: '1,200+', icon: <Users className="w-4 h-4 text-[#FACC15]" /> },
+    { label: 'Residential Cell Zones', value: '3 Zones', icon: <Compass className="w-4 h-4 text-[#DC2626]" /> },
+    { label: 'Ministries & Wings', value: '10 Arms', icon: <Award className="w-4 h-4 text-[#FACC15]" /> },
+    { label: 'Sunday Worship Sessions', value: '2 Services', icon: <Church className="w-4 h-4 text-white" /> },
   ];
 
   return (
-    <div className="flex-1 bg-white pb-20 overflow-x-hidden">
-      {/* Cinematic Hero Section with Cross-Fading Photography */}
-      <section className="relative min-h-[85vh] sm:min-h-[90vh] bg-[#04112B] text-white flex items-center justify-center overflow-hidden border-b border-[#00205B]">
-        {/* Background Photo Slider with Cinema Ken-Burns Motion */}
-        {heroSlides.map((slide, idx) => (
+    <div className="flex-1 bg-[#F8FAFD] pb-20 overflow-x-hidden">
+      {/* ===================== CINEMATIC EDITORIAL HERO ===================== */}
+      <section className="relative bg-[#04112B] text-white overflow-hidden border-b border-white/10">
+        {/* Cross-Fading Photography Backdrop */}
+        {HERO_SLIDES.map((slide, idx) => (
           <div
-            key={idx}
+            key={slide.image}
             className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              idx === currentSlide ? 'opacity-40 scale-105 transition-transform duration-[7000ms]' : 'opacity-0 scale-100'
+              idx === currentSlide ? 'opacity-35' : 'opacity-0 pointer-events-none'
             }`}
           >
             <img
               src={slide.image}
               alt={slide.caption}
-              className="w-full h-full object-cover object-center filter contrast-110"
+              className={`w-full h-full object-cover object-center transition-transform duration-[7000ms] ease-out ${
+                idx === currentSlide ? 'scale-105' : 'scale-100'
+              }`}
             />
           </div>
         ))}
 
-        {/* Ambient Dark Ultramarine Gradient Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#04112B] via-[#04112B]/80 to-[#00205B]/60 pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-yellow-400/10 via-transparent to-transparent pointer-events-none" />
+        {/* Layered Institutional Overlays */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#04112B]/80 via-[#04112B]/75 to-[#04112B] pointer-events-none" />
+        <div className="absolute inset-0 bg-institutional-grid pointer-events-none" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-[#0038A8]/35 blur-[130px] rounded-full pointer-events-none" />
 
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center relative z-10 flex flex-col items-center">
-          {/* Official Tri-Crest Institutional Badge */}
-          <div className="inline-flex items-center gap-2.5 sm:gap-3.5 bg-[#00205B]/85 px-4 py-2 rounded-2xl border border-yellow-400/30 shadow-2xl backdrop-blur-md mb-6 hover:border-yellow-400/60 transition-all">
-            <img
-              src="/images/cop-logo.png"
-              alt="The Church of Pentecost"
-              className="w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow brightness-105"
-            />
-            <div className="h-6 w-px bg-white/20" />
-            <img
-              src="/images/pensaumatofficial.jpg"
-              alt="Official PENSA UMaT Logo"
-              className="w-11 h-11 sm:w-13 sm:h-13 object-contain rounded-full drop-shadow-xl hover:scale-105 transition-transform"
-            />
-            <div className="h-6 w-px bg-white/20" />
-            <img
-              src="/images/umat-logo.jpg"
-              alt="UMaT Crest"
-              className="w-9 h-9 sm:w-10 sm:h-10 object-contain rounded drop-shadow brightness-105"
-            />
-          </div>
-
-          {/* Academic Session Pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-yellow-400/40 bg-yellow-400/10 text-yellow-300 text-xs font-semibold mb-5 tracking-wide uppercase shadow-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
-            </span>
-            <span>The Church of Pentecost &bull; UMaT Chapter, Tarkwa</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight max-w-4xl drop-shadow-md">
-            MINING THE TREASURES IN PEOPLE FOR CHRIST
-          </h1>
-
-          <p className="mt-4 text-white/90 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed drop-shadow">
-            Welcome to PENSA UMaT. A family of faith, prayer, and academic excellence on the campus of Ghana&apos;s premier University of Mines and Technology.
-          </p>
-
-          {/* Action Hub */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-            <Link
-              href="/register"
-              className="px-7 py-3.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-[#00205B] text-xs sm:text-sm font-bold shadow-xl shadow-black/25 transition-all active:scale-95 flex items-center gap-2 group border border-yellow-400"
-            >
-              <span>Membership Census 2025/2026</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
-
-            <Link
-              href="/ministries"
-              className="px-6 py-3.5 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition-all backdrop-blur-sm"
-            >
-              Explore Ministries
-            </Link>
-
-            <Link
-              href="/family-units"
-              className="px-6 py-3.5 rounded-xl border border-red-600/30 bg-red-600/15 hover:bg-red-600/25 text-white text-xs sm:text-sm font-semibold transition-all backdrop-blur-sm"
-            >
-              Residential Cells &rarr;
-            </Link>
-          </div>
-
-          {/* Slide Indicator Dots */}
-          <div className="mt-8 flex items-center gap-2">
-            {heroSlides.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setCurrentSlide(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  currentSlide === i ? 'w-7 bg-[#FACC15]' : 'w-2 bg-white/30 hover:bg-white/60'
-                }`}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 sm:pt-20 sm:pb-24 relative z-10">
+          <div className="flex flex-col items-center text-center">
+            {/* Tri-Crest Institutional Seal */}
+            <div className="inline-flex items-center gap-3 bg-[#00205B]/80 px-4 py-2 rounded-2xl border border-white/15 shadow-2xl backdrop-blur-md mb-6">
+              <img
+                src="/images/cop-logo.png"
+                alt="The Church of Pentecost"
+                className="w-9 h-9 sm:w-10 sm:h-10 object-contain"
               />
-            ))}
-          </div>
+              <div className="h-5 w-px bg-white/20" />
+              <img
+                src="/images/pensaumatofficial.jpg"
+                alt="Official PENSA UMaT Logo"
+                className="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-full ring-2 ring-[#FACC15]/40"
+              />
+              <div className="h-5 w-px bg-white/20" />
+              <img
+                src="/images/umat-logo.jpg"
+                alt="UMaT Crest"
+                className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-md"
+              />
+            </div>
 
-          {/* Live Stats Ribbon */}
-          <div className="mt-10 pt-6 border-t border-white/10 grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-4xl text-left">
-            {stats.map((s, idx) => (
-              <div
-                key={idx}
-                className="bg-[#00205B]/80 border border-[#0038A8]/50 rounded-xl p-3.5 backdrop-blur-md hover:border-yellow-400/50 transition-all card-hover"
+            {/* Chapter Kicker */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#FACC15]/30 bg-[#FACC15]/10 text-[#FACC15] text-[11px] font-bold mb-5 tracking-widest uppercase">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" />
+              <span>Pentecost Students &amp; Associates &bull; UMaT Tarkwa</span>
+            </div>
+
+            {/* Editorial Display Headline */}
+            <h1 className="text-3xl sm:text-5xl lg:text-[3.65rem] font-black tracking-[-0.03em] text-white leading-[1.08] max-w-4xl">
+              Mining the <span className="text-[#FACC15]">Treasures in People</span> for Christ
+            </h1>
+
+            <p className="mt-5 text-white/80 text-sm sm:text-base lg:text-lg max-w-2xl mx-auto leading-relaxed">
+              A vibrant campus sanctuary of prayer, sound doctrine, and engineering excellence at the University of Mines and Technology, Tarkwa.
+            </p>
+
+            {/* Primary & Secondary Actions */}
+            <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto">
+              <Link
+                href="/register"
+                className="px-7 py-3.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-[#00205B] text-sm font-extrabold shadow-xl shadow-black/30 transition-all active:scale-[0.99] flex items-center justify-center gap-2 group"
               >
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xl sm:text-2xl font-black text-white font-mono">{s.value}</span>
-                  {s.icon}
-                </div>
-                <span className="text-[11px] text-white/70 font-medium leading-tight block">{s.label}</span>
+                <span>2025/2026 Membership Census</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+
+              <div className="grid grid-cols-2 sm:flex items-center gap-2.5">
+                <Link
+                  href="/ministries"
+                  className="px-5 py-3.5 rounded-xl border border-white/20 bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold transition-all backdrop-blur-sm text-center"
+                >
+                  Ministries
+                </Link>
+                <Link
+                  href="/family-units"
+                  className="px-5 py-3.5 rounded-xl border border-white/20 bg-white/5 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold transition-all backdrop-blur-sm text-center"
+                >
+                  Hostel Cells &rarr;
+                </Link>
               </div>
-            ))}
+            </div>
+
+            {/* Live Slide Caption & Carousel Controls */}
+            <div className="mt-9 inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-xs text-white/75">
+              <button
+                type="button"
+                onClick={() => setCurrentSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+                aria-label="Previous slide"
+                className="p-1 rounded-full hover:bg-white/10 text-white/70 hover:text-white transition-colors"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium max-w-[220px] sm:max-w-none truncate">
+                <Camera className="w-3 h-3 text-[#FACC15] shrink-0" />
+                <span className="truncate">{HERO_SLIDES[currentSlide].caption}</span>
+              </span>
+              <div className="hidden sm:flex items-center gap-1.5 pl-1">
+                {HERO_SLIDES.map((s, i) => (
+                  <button
+                    key={s.image}
+                    type="button"
+                    onClick={() => setCurrentSlide(i)}
+                    aria-label={`Go to slide ${i + 1}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      currentSlide === i ? 'w-5 bg-[#FACC15]' : 'w-1.5 bg-white/30 hover:bg-white/60'
+                    }`}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+                aria-label="Next slide"
+                className="p-1 rounded-full hover:bg-white/10 text-white/70 hover:text-white transition-colors"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {/* Institutional Stats Strip */}
+            <div className="mt-10 pt-8 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-4xl text-left">
+              {stats.map((s) => (
+                <div
+                  key={s.label}
+                  className="bg-white/[0.06] border border-white/10 rounded-2xl p-4 backdrop-blur-md hover:border-[#FACC15]/40 transition-colors"
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-xl sm:text-2xl font-black text-white tabular-nums tracking-tight">
+                      {s.value}
+                    </span>
+                    <span className="p-1.5 rounded-lg bg-white/10">{s.icon}</span>
+                  </div>
+                  <span className="text-xs text-white/70 font-medium block">{s.label}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Real-time Countdown Banner */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20">
+      {/* ===================== FLOATING SERVICE COUNTDOWN ===================== */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
         <ServiceCountdown />
       </section>
 
-      {/* Chapter Identity & Welcome (Split Layout) */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-          <div>
-            <span className="text-xs uppercase font-bold text-red-600 tracking-wider block mb-2">
-              Our Vision &amp; Campus Mission
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#00205B] leading-tight">
-              A Spiritual Sanctuary for University Students in Tarkwa
+      {/* ===================== CHAPTER IDENTITY & WELCOME ===================== */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <div className="inline-flex items-center gap-2 text-xs uppercase font-extrabold text-[#DC2626] tracking-widest">
+              <span className="w-6 h-0.5 bg-[#DC2626]" />
+              <span>Our Identity &amp; Campus Mandate</span>
+            </div>
+
+            <h2 className="text-2xl sm:text-4xl font-black text-[#00205B] tracking-tight leading-[1.15]">
+              A Spiritual Home for Scholars &amp; Future Leaders in Tarkwa
             </h2>
-            <p className="mt-4 text-xs sm:text-sm text-neutral-700 leading-relaxed">
-              At the University of Mines and Technology, academic training in engineering, geology, computing, and applied sciences demands extreme dedication. PENSA UMaT provides the spiritual foundation, close-knit brotherhood, and pastoral care that equips every student to excel spiritually and intellectually.
+
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Rigorous engineering, geoscience, and computing programmes at UMaT demand discipline and resilience. PENSA UMaT surrounds every student with fervent prayer, doctrinal depth, peer academic tutorials, and residential family care.
             </p>
 
-            <div className="mt-6 p-4 rounded-xl bg-yellow-400/10 border border-yellow-400/40">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-red-700 block mb-1">
+            {/* Editorial Scripture Block */}
+            <div className="p-5 rounded-2xl bg-white border border-[#00205B]/10 shadow-sm relative overflow-hidden">
+              <div className="absolute inset-y-0 left-0 w-1.5 bg-[#FACC15]" />
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#0038A8] block mb-1">
                 Fellowship Motto &bull; Colossians 1:27
               </span>
-              <p className="text-sm font-bold text-[#00205B] italic">
+              <p className="font-serif italic text-lg sm:text-xl font-semibold text-[#00205B]">
                 &ldquo;Christ in You, the Hope of Glory&rdquo;
               </p>
             </div>
 
-            <div className="mt-6 flex items-center gap-4">
+            <div className="pt-1 flex flex-wrap items-center gap-5">
               <Link
                 href="/about"
-                className="text-xs font-bold text-[#00205B] hover:text-red-600 inline-flex items-center gap-1.5 group transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00205B] hover:bg-[#0038A8] text-white text-xs font-bold transition-colors shadow-sm group"
               >
-                <span>Read our story and core pillars</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                <span>Our Story &amp; Core Pillars</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#FACC15] group-hover:translate-x-1 transition-transform" />
+              </Link>
+              <Link
+                href="/family-units"
+                className="text-xs font-bold text-[#0038A8] hover:text-[#DC2626] transition-colors"
+              >
+                Locate your hostel cell &rarr;
               </Link>
             </div>
           </div>
 
-          {/* Visual Showcase Stack */}
-          <div className="grid grid-cols-2 gap-4 relative">
-            <div className="rounded-2xl overflow-hidden shadow-lg border border-[#0038A8]/20 h-64 sm:h-72">
-              <img
-                src="/images/fb/freshers-akwaaba.jpg"
-                alt="Freshers Akwaaba Service"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-              />
+          {/* Staggered Dual-Photo Composition */}
+          <div className="lg:col-span-6 grid grid-cols-2 gap-4 sm:gap-5 items-start">
+            <div className="rounded-2xl overflow-hidden shadow-xl border border-[#00205B]/10 bg-white">
+              <div className="aspect-[4/5] relative overflow-hidden bg-[#04112B]">
+                <img
+                  src="/images/fb/freshers-akwaaba.jpg"
+                  alt="Freshers Akwaaba Service"
+                  loading="lazy"
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#04112B]/80 via-transparent to-transparent" />
+                <span className="absolute bottom-3 left-3 right-3 text-[11px] font-bold text-white">
+                  Freshers Akwaaba Welcome
+                </span>
+              </div>
             </div>
-            <div className="rounded-2xl overflow-hidden shadow-lg border border-[#0038A8]/20 h-64 sm:h-72 mt-6">
-              <img
-                src="/images/fb/arrival-moments.jpg"
-                alt="Fellowship Arrival Moments"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-              />
+
+            <div className="rounded-2xl overflow-hidden shadow-xl border border-[#00205B]/10 bg-white mt-8">
+              <div className="aspect-[4/5] relative overflow-hidden bg-[#04112B]">
+                <img
+                  src="/images/fb/arrival-moments.jpg"
+                  alt="Sunday Fellowship Brotherhood"
+                  loading="lazy"
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#04112B]/80 via-transparent to-transparent" />
+                <span className="absolute bottom-3 left-3 right-3 text-[11px] font-bold text-white">
+                  Sunday Fellowship Brotherhood
+                </span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Worship Rhythm & Weekly Gathering Hours */}
-      <section className="bg-[#04112B] text-white py-16 border-y border-[#00205B] relative overflow-hidden">
+      {/* ===================== WEEKLY WORSHIP RHYTHM ===================== */}
+      <section className="bg-[#04112B] text-white py-16 sm:py-20 border-y border-white/10 relative overflow-hidden">
+        <div className="absolute inset-0 bg-institutional-grid pointer-events-none" />
+
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-4 border-b border-[#00205B] gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-5 border-b border-white/10 gap-4">
             <div>
-              <span className="text-xs uppercase font-bold text-yellow-400 tracking-wider">
-                Gathering Rhythm
+              <span className="text-xs uppercase font-extrabold text-[#FACC15] tracking-widest block mb-1.5">
+                Weekly Worship Rhythm
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
-                Weekly Service Schedules
+              <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
+                Campus Gathering Schedule
               </h2>
             </div>
-            <p className="text-xs text-white/70 max-w-md">
-              Join thousands of Christian students gathering for spirit-filled services across UMaT campus.
+            <p className="text-xs sm:text-sm text-white/65 max-w-md">
+              Join students from every hall and engineering faculty across the week for worship, the Word, and residential cell life.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {weeklyServices.map((svc, idx) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {WEEKLY_SERVICES.map((svc) => (
               <div
-                key={idx}
-                className="bg-[#00205B] border border-[#0038A8]/40 rounded-2xl overflow-hidden shadow-md flex flex-col justify-between hover:border-yellow-400 transition-all card-hover group"
+                key={svc.title}
+                className="bg-[#00205B]/70 border border-white/10 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#FACC15]/50 card-hover group backdrop-blur-sm"
               >
-                {/* Photo Thumbnail */}
-                <div className="h-44 relative overflow-hidden bg-black">
+                <div className="aspect-[16/10] relative overflow-hidden bg-[#04112B]">
                   <img
                     src={svc.image}
                     alt={svc.title}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#00205B] via-[#00205B]/30 to-transparent" />
-                  <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-[#00205B]/90 backdrop-blur-md text-yellow-300 border border-yellow-400/30">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#00205B] via-[#00205B]/25 to-transparent" />
+                  <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#04112B]/85 backdrop-blur-md text-[#FACC15] border border-white/15">
                     {svc.badge}
                   </span>
                 </div>
 
-                {/* Card Info */}
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-white group-hover:text-yellow-300 transition-colors leading-snug mb-2">
+                    <h3 className="text-base font-extrabold text-white group-hover:text-[#FACC15] transition-colors leading-snug mb-2">
                       {svc.title}
                     </h3>
-                    <p className="text-xs text-white/75 leading-relaxed mb-4">
-                      {svc.desc}
-                    </p>
+                    <p className="text-xs text-white/70 leading-relaxed mb-5">{svc.desc}</p>
                   </div>
 
-                  <div className="pt-3 border-t border-[#0038A8]/40 space-y-1.5 text-[11px] text-white/80">
-                    <div className="flex items-start gap-1.5 text-yellow-400 font-semibold">
-                      <Clock className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                      <span dangerouslySetInnerHTML={{ __html: svc.time }} />
+                  <div className="pt-3.5 border-t border-white/10 space-y-1.5 text-xs">
+                    <div className="flex items-center gap-2 text-[#FACC15] font-bold">
+                      <Clock className="w-3.5 h-3.5 shrink-0" />
+                      <span>{svc.time}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-white/70">
-                      <MapPin className="w-3.5 h-3.5 shrink-0 text-red-500" />
+                    <div className="flex items-center gap-2 text-white/75">
+                      <MapPin className="w-3.5 h-3.5 shrink-0 text-[#DC2626]" />
                       <span>{svc.venue}</span>
                     </div>
                   </div>
@@ -367,129 +414,122 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Official Campus Life & Moments Media Gallery */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      {/* ===================== OFFICIAL CAMPUS PHOTOGRAPHY GALLERY ===================== */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
         <CampusLifeGallery />
       </section>
 
-      {/* Fellowship Ministries & Arms of Service Preview */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b border-neutral-200 gap-4">
+      {/* ===================== MINISTRIES & DEPARTMENTS PREVIEW ===================== */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b border-[#00205B]/10 gap-4">
           <div>
-            <span className="text-xs uppercase font-bold text-red-600 tracking-wider">
+            <span className="text-xs uppercase font-extrabold text-[#DC2626] tracking-widest block mb-1.5">
               Arms of Service
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#00205B] mt-1">
-              Ministries &amp; Departments
+            <h2 className="text-2xl sm:text-4xl font-black text-[#00205B] tracking-tight">
+              Ministries &amp; Wings
             </h2>
-            <p className="text-xs sm:text-sm text-neutral-600 mt-1">
-              Every member has a grace and a calling. Discover the various arms where you can serve God on campus.
+            <p className="text-xs sm:text-sm text-slate-600 mt-1.5">
+              Deploy your spiritual gifts, technical skills, and leadership potential across 10 active departments.
             </p>
           </div>
           <Link
             href="/ministries"
-            className="text-xs font-bold text-red-600 hover:text-red-700 inline-flex items-center gap-1 group self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#00205B]/15 text-xs font-bold text-[#00205B] hover:border-[#0038A8] hover:text-[#0038A8] transition-colors self-start sm:self-auto shadow-sm group"
           >
-            <span>Explore All 10 Ministries</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            <span>View All 10 Ministries</span>
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredMinistries.map((min, idx) => (
-            <div
-              key={idx}
-              className="bg-white rounded-2xl border border-[#0038A8]/20 shadow-sm overflow-hidden flex flex-col justify-between card-hover group hover:border-yellow-400 transition-all"
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {FEATURED_MINISTRIES.map((min) => (
+            <Link
+              href="/ministries"
+              key={min.name}
+              className="bg-white rounded-2xl border border-[#00205B]/10 shadow-sm overflow-hidden flex flex-col justify-between card-hover group hover:border-[#0038A8]/40"
             >
-              <div className="h-44 relative overflow-hidden bg-black">
+              <div className="aspect-[16/10] relative overflow-hidden bg-[#04112B]">
                 <img
                   src={min.image}
                   alt={min.name}
                   loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#00205B]/90 backdrop-blur-md text-yellow-300 border border-yellow-400/30">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#04112B]/85 via-transparent to-transparent" />
+                <span className="absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#00205B]/90 backdrop-blur-md text-[#FACC15] border border-white/15">
                   {min.role}
                 </span>
               </div>
 
-              <div className="p-4 flex-1 flex flex-col justify-between">
+              <div className="p-5 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-[#00205B] group-hover:text-red-600 transition-colors leading-snug mb-1">
+                  <h3 className="text-sm font-extrabold text-[#00205B] group-hover:text-[#0038A8] transition-colors leading-snug mb-1.5">
                     {min.name}
                   </h3>
-                  <p className="text-xs text-neutral-600 leading-relaxed mb-3">{min.desc}</p>
+                  <p className="text-xs text-slate-600 leading-relaxed mb-4">{min.desc}</p>
                 </div>
-                <Link
-                  href="/ministries"
-                  className="text-[11px] font-bold text-red-600 hover:text-red-700 inline-flex items-center gap-1"
-                >
-                  <span>Learn more</span>
-                  <ChevronRight className="w-3 h-3" />
-                </Link>
+                <span className="text-xs font-bold text-[#DC2626] inline-flex items-center gap-1">
+                  <span>Explore department</span>
+                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </section>
 
-      {/* Cinema-Grade Membership Census Invitation */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-        <div className="bg-gradient-to-br from-[#00205B] via-[#0038A8] to-[#04112B] rounded-3xl border border-yellow-400/30 p-8 sm:p-12 shadow-2xl text-white relative overflow-hidden">
-          <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-96 h-96 bg-yellow-400/10 rounded-full blur-3xl pointer-events-none" />
+      {/* ===================== MEMBERSHIP CENSUS INVITATION BANNER ===================== */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-gradient-to-br from-[#00205B] via-[#002B7F] to-[#04112B] rounded-3xl border border-white/15 p-7 sm:p-12 shadow-2xl text-white relative overflow-hidden">
+          <div className="absolute inset-0 bg-institutional-grid pointer-events-none" />
+          <div className="absolute -right-16 -top-16 w-80 h-80 bg-[#FACC15]/15 rounded-full blur-3xl pointer-events-none" />
 
-          <div className="relative z-10 max-w-3xl">
-            <div className="inline-flex items-center gap-2 mb-4 bg-yellow-400/10 border border-yellow-400/30 px-3.5 py-1 rounded-full w-fit">
-              <Sparkles className="w-3.5 h-3.5 text-yellow-400" />
-              <span className="text-xs uppercase font-bold text-yellow-300 tracking-wider">
-                Official 2025/2026 Directory &bull; PENSA UMaT
-              </span>
-            </div>
-
-            <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
-              Ready for the Academic Session? Complete Your Census
-            </h2>
-
-            <p className="mt-3 text-white/90 text-xs sm:text-sm leading-relaxed max-w-2xl">
-              All freshmen, continuing students, postgraduate researchers, and associates are required to complete the official census for the current semester. It takes less than 2 minutes and assigns you to your residential cell and engineering tutorial groups.
-            </p>
-
-            {/* Value Checkpoints */}
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-white/90">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-yellow-400 shrink-0" />
-                <span>Immediate Hostel Cell Placement (KT, Chamber, Off-Campus)</span>
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-8 space-y-4">
+              <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3.5 py-1 rounded-full">
+                <Sparkles className="w-3.5 h-3.5 text-[#FACC15]" />
+                <span className="text-[11px] uppercase font-bold text-[#FACC15] tracking-wider">
+                  2025/2026 Academic Session Census
+                </span>
               </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-yellow-400 shrink-0" />
-                <span>Engineering &amp; Science Course Tutorial Groups</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-yellow-400 shrink-0" />
-                <span>Ministry Arm &amp; Department Placement</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-yellow-400 shrink-0" />
-                <span>Pastoral Care &amp; Student Welfare Coverage</span>
+
+              <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+                Ensure Your Fellowship &amp; Hostel Cell Record Is Active
+              </h2>
+
+              <p className="text-white/80 text-xs sm:text-sm leading-relaxed max-w-2xl">
+                All freshmen, continuing students, postgraduates, and associates are invited to complete the annual membership census — connecting you with your residential shepherd, department, and welfare network in under two minutes.
+              </p>
+
+              <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-white/90">
+                {[
+                  'KT Hall, Chamber, Gold Refinery & Off-Campus Cells',
+                  'Peer Academic & Engineering Tutorial Circles',
+                  '10 Ministry Departments & Service Wings',
+                  'Direct Pastoral Care & Welfare Support',
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#FACC15] shrink-0" />
+                    <span>{item}</span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* CTA Buttons */}
-            <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-4">
+            <div className="lg:col-span-4 flex flex-col gap-3 lg:items-end">
               <Link
                 href="/register"
-                className="px-7 py-3.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-[#00205B] text-xs sm:text-sm font-bold shadow-xl shadow-black/30 transition-all active:scale-95 flex items-center gap-2 group border border-yellow-400"
+                className="w-full lg:w-auto px-7 py-4 rounded-2xl bg-[#FACC15] hover:bg-yellow-300 text-[#00205B] text-sm font-extrabold shadow-xl shadow-black/25 transition-all active:scale-[0.99] flex items-center justify-center gap-2 group"
               >
-                <span>Complete Membership Census Online</span>
+                <span>Complete Census Online</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
-
               <Link
                 href="/family-units"
-                className="px-6 py-3.5 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition-all backdrop-blur-sm"
+                className="w-full lg:w-auto px-7 py-3.5 rounded-2xl border border-white/20 bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold transition-all text-center"
               >
-                View Family Units
+                Preview Residential Cells
               </Link>
             </div>
           </div>

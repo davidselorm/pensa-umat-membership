@@ -10,43 +10,45 @@ import {
   X,
   LogOut,
   LayoutDashboard,
-  ChevronDown
+  Clock,
+  MapPin,
+  ArrowUpRight
 } from 'lucide-react';
 
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [execUser, setExecUser] = useState<{ name: string; role: string } | null>(null);
 
   useEffect(() => {
-    checkAuth();
-  }, [pathname]);
-
-  const checkAuth = async () => {
-    try {
-      const res = await fetch('/api/auth/me');
-      if (res.ok) {
-        const data = await res.json();
-        setIsLoggedIn(data.authenticated);
-        setExecUser(data.user);
-      } else {
+    setMobileMenuOpen(false);
+    const checkAuth = async () => {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          const data = await res.json();
+          setIsLoggedIn(data.authenticated);
+          setExecUser(data.user);
+        } else {
+          setIsLoggedIn(false);
+          setExecUser(null);
+        }
+      } catch {
         setIsLoggedIn(false);
         setExecUser(null);
       }
-    } catch {
-      setIsLoggedIn(false);
-      setExecUser(null);
-    }
-  };
+    };
+    checkAuth();
+  }, [pathname]);
 
   const handleLogout = async () => {
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
       setIsLoggedIn(false);
       setExecUser(null);
+      setMobileMenuOpen(false);
       router.push('/login');
       router.refresh();
     } catch (err) {
@@ -62,177 +64,217 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-[#00205B]/95 backdrop-blur-md text-white border-b border-[#0038A8]/60 shadow-md transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo & Identity with Official Logos */}
-          <Link href="/" className="flex items-center gap-3 focus:outline-none shrink-0 group">
-            <div className="flex items-center gap-2">
-              <img
-                src="/images/cop-logo.png"
-                alt="The Church of Pentecost"
-                className="w-8 h-8 sm:w-9 sm:h-9 object-contain drop-shadow brightness-105"
-              />
-              <img
-                src="/images/pensaumatofficial.jpg"
-                alt="Official PENSA UMaT Logo"
-                className="w-9 h-9 sm:w-10 sm:h-10 object-contain drop-shadow brightness-105 rounded-full group-hover:scale-105 transition-transform"
-              />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-base text-white tracking-tight leading-tight group-hover:text-[#FACC15] transition-colors">
-                PENSA UMaT
-              </span>
-              <span className="text-[10px] text-yellow-300 font-medium leading-none mt-0.5">
-                The Church of Pentecost &bull; Tarkwa
-              </span>
-            </div>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1.5">
-            {primaryLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  pathname === link.href
-                    ? 'bg-[#0038A8] text-[#FACC15] shadow-inner'
-                    : 'text-white hover:text-[#FACC15] hover:bg-[#002B7F]'
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-
-            <Link
-              href="/register"
-              className={`ml-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shadow ${
-                pathname === '/register'
-                  ? 'bg-white text-[#00205B] ring-2 ring-[#FACC15]'
-                  : 'bg-[#FACC15] hover:bg-yellow-400 text-[#00205B]'
-              }`}
-            >
-              <UserCheck className="w-3.5 h-3.5 text-[#00205B]" />
-              <span>Membership Census</span>
-            </Link>
-
-            {isLoggedIn ? (
-              <>
-                <Link
-                  href="/dashboard"
-                  className={`ml-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                    pathname === '/dashboard'
-                      ? 'bg-[#0038A8] text-white'
-                      : 'text-yellow-300 hover:text-white hover:bg-[#002B7F]'
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5">
-                    <LayoutDashboard className="w-3.5 h-3.5 text-[#FACC15]" />
-                    Dashboard
-                  </span>
-                </Link>
-
-                <div className="h-4 w-px bg-white/20 mx-2" />
-
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-white/80 max-w-[100px] truncate">
-                    {execUser?.name || 'Executive'}
-                  </span>
-                  <button
-                    onClick={handleLogout}
-                    title="Sign Out"
-                    className="p-1.5 rounded-md text-red-400 hover:text-white hover:bg-red-600 transition-colors"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </>
-            ) : (
-              <Link
-                href="/login"
-                className="ml-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-white/30 text-white hover:text-[#FACC15] hover:border-[#FACC15] hover:bg-white/5 transition-colors flex items-center gap-1.5"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#FACC15]" />
-                <span>Executive Login</span>
-              </Link>
-            )}
-          </nav>
-
-          {/* Mobile Menu Button */}
-          <div className="flex items-center lg:hidden gap-2">
-            <Link
-              href="/register"
-              className="px-2.5 py-1 rounded bg-[#FACC15] text-[#00205B] text-[11px] font-bold shadow"
-            >
-              Census
-            </Link>
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-md text-white hover:text-[#FACC15] hover:bg-white/10"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+    <header className="sticky top-0 z-50 w-full shadow-lg shadow-[#04112B]/10">
+      {/* Institutional Micro-Ribbon (Desktop) */}
+      <div className="hidden md:block bg-[#04112B] text-white/75 border-b border-white/10 text-[11px]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between">
+          <div className="flex items-center gap-2 font-medium tracking-wide">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#FACC15]" />
+            <span>The Church of Pentecost &bull; Tarkwa Area &bull; University of Mines and Technology</span>
+          </div>
+          <div className="flex items-center gap-4 text-white/70">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="w-3 h-3 text-[#FACC15]" />
+              <span>Sundays 7:30 AM &amp; 9:30 AM</span>
+            </span>
+            <span className="text-white/25">|</span>
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-3 h-3 text-[#DC2626]" />
+              <span>UMaT Main Auditorium</span>
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#0038A8] bg-[#00205B] px-4 pt-3 pb-6 space-y-1 text-sm">
-          {primaryLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className={`block px-3 py-2 rounded-lg font-semibold ${
-                pathname === link.href ? 'bg-[#0038A8] text-[#FACC15]' : 'text-white hover:bg-[#002B7F] hover:text-[#FACC15]'
-              }`}
-            >
-              {link.label}
-            </Link>
-          ))}
-
-          <div className="pt-2">
-            <Link
-              href="/register"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg font-bold text-center text-[#00205B] bg-[#FACC15] hover:bg-yellow-400 shadow"
-            >
-              2025/2026 Membership Census
-            </Link>
-          </div>
-
-          <div className="pt-2 border-t border-[#0038A8]">
-            {isLoggedIn ? (
-              <div className="space-y-1">
-                <Link
-                  href="/dashboard"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-[#FACC15] hover:bg-white/5 font-semibold"
-                >
-                  Executive Dashboard
-                </Link>
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    handleLogout();
-                  }}
-                  className="w-full text-left px-3 py-2 rounded-lg text-red-400 hover:text-white hover:bg-red-600 flex items-center gap-2"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Sign Out
-                </button>
+      {/* Main Navigation Bar */}
+      <div className="bg-[#00205B]/95 backdrop-blur-xl text-white border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 sm:h-[68px]">
+            {/* Official Crest & Chapter Wordmark */}
+            <Link href="/" className="flex items-center gap-3 focus:outline-none shrink-0 group">
+              <div className="flex items-center gap-1.5 bg-white/10 p-1.5 rounded-xl border border-white/15 group-hover:border-[#FACC15]/50 transition-colors">
+                <img
+                  src="/images/cop-logo.png"
+                  alt="The Church of Pentecost"
+                  className="w-7 h-7 sm:w-8 sm:h-8 object-contain drop-shadow"
+                />
+                <img
+                  src="/images/pensaumatofficial.jpg"
+                  alt="Official PENSA UMaT Logo"
+                  className="w-7 h-7 sm:w-8 sm:h-8 object-contain rounded-full drop-shadow"
+                />
               </div>
-            ) : (
+              <div className="flex flex-col">
+                <span className="font-extrabold text-sm sm:text-base text-white tracking-tight leading-none group-hover:text-[#FACC15] transition-colors">
+                  PENSA UMaT
+                </span>
+                <span className="text-[10px] sm:text-[11px] text-white/70 font-medium leading-none mt-1">
+                  Tarkwa Campus Chapter
+                </span>
+              </div>
+            </Link>
+
+            {/* Desktop Center Links */}
+            <nav className="hidden lg:flex items-center gap-1 bg-[#04112B]/50 p-1 rounded-xl border border-white/10">
+              {primaryLinks.map((link) => {
+                const active = pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      active
+                        ? 'bg-[#0038A8] text-[#FACC15] shadow-sm'
+                        : 'text-white/85 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Desktop Right Actions */}
+            <div className="hidden lg:flex items-center gap-2.5">
               <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-white hover:text-[#FACC15] hover:bg-white/5 border border-white/20 text-center font-medium"
+                href="/register"
+                className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 shadow-md ${
+                  pathname === '/register'
+                    ? 'bg-white text-[#00205B] ring-2 ring-[#FACC15]'
+                    : 'bg-[#FACC15] hover:bg-yellow-300 text-[#00205B]'
+                }`}
               >
-                Executive Portal Login
+                <UserCheck className="w-3.5 h-3.5 text-[#00205B]" />
+                <span>Membership Census</span>
               </Link>
-            )}
+
+              {isLoggedIn ? (
+                <div className="flex items-center gap-2 pl-2 border-l border-white/15">
+                  <Link
+                    href="/dashboard"
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                      pathname === '/dashboard'
+                        ? 'bg-[#0038A8] text-white ring-1 ring-[#FACC15]/50'
+                        : 'bg-white/10 text-white hover:bg-white/15'
+                    }`}
+                  >
+                    <LayoutDashboard className="w-3.5 h-3.5 text-[#FACC15]" />
+                    <span>{execUser?.name?.split(' ')[0] || 'Dashboard'}</span>
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    title="Sign Out"
+                    aria-label="Sign Out"
+                    className="p-2 rounded-xl bg-white/5 text-white/75 hover:text-white hover:bg-[#DC2626] transition-colors"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 ${
+                    pathname === '/login'
+                      ? 'border-[#FACC15] bg-white/10 text-[#FACC15]'
+                      : 'border-white/20 text-white/90 hover:text-white hover:border-white/40 hover:bg-white/5'
+                  }`}
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#FACC15]" />
+                  <span>Executives</span>
+                </Link>
+              )}
+            </div>
+
+            {/* Mobile Controls */}
+            <div className="flex items-center lg:hidden gap-2">
+              <Link
+                href="/register"
+                className="px-3 py-1.5 rounded-lg bg-[#FACC15] text-[#00205B] text-xs font-extrabold shadow-sm"
+              >
+                Census
+              </Link>
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label="Toggle navigation menu"
+                aria-expanded={mobileMenuOpen}
+                className="p-2 rounded-xl bg-white/10 border border-white/15 text-white hover:text-[#FACC15] transition-colors"
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden bg-[#04112B] text-white border-b border-white/15 shadow-2xl">
+          <div className="max-w-7xl mx-auto px-4 pt-3 pb-6 space-y-4">
+            <div className="grid grid-cols-1 gap-1">
+              {primaryLinks.map((link) => {
+                const active = pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                      active
+                        ? 'bg-[#0038A8] text-[#FACC15]'
+                        : 'text-white/90 hover:bg-white/5'
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                    <ArrowUpRight className="w-4 h-4 opacity-50" />
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="pt-3 border-t border-white/10 space-y-2.5">
+              <Link
+                href="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl font-extrabold text-sm text-[#00205B] bg-[#FACC15] hover:bg-yellow-300 shadow-md"
+              >
+                <UserCheck className="w-4 h-4" />
+                <span>Complete 2025/2026 Membership Census</span>
+              </Link>
+
+              {isLoggedIn ? (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-xs font-bold bg-[#00205B] border border-white/15 text-white"
+                  >
+                    <LayoutDashboard className="w-4 h-4 text-[#FACC15]" />
+                    <span>Dashboard</span>
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-xs font-bold bg-[#DC2626]/20 border border-[#DC2626]/40 text-red-200"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl text-xs font-semibold border border-white/20 text-white/85 hover:bg-white/5"
+                >
+                  <ShieldCheck className="w-4 h-4 text-[#FACC15]" />
+                  <span>Executive Portal Login</span>
+                </Link>
+              )}
+            </div>
+
+            <div className="pt-2 flex items-center justify-between text-[11px] text-white/55">
+              <span>Sundays 7:30 AM &amp; 9:30 AM</span>
+              <span>UMaT Main Auditorium</span>
+            </div>
           </div>
         </div>
       )}

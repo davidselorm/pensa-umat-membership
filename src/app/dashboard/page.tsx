@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Users,
@@ -114,28 +114,49 @@ export default function DashboardPage() {
     family_unit_id: '',
   });
 
-  useEffect(() => {
-    checkAuthAndLoad();
-  }, []);
-
-  const checkAuthAndLoad = async () => {
+  const loadMembers = useCallback(async () => {
     try {
-      setLoading(true);
-      const authRes = await fetch('/api/auth/me');
-      if (!authRes.ok) {
-        router.push('/login');
-        return;
+      const params = new URLSearchParams();
+      if (searchQuery) params.set('q', searchQuery);
+      if (levelFilter !== 'ALL') params.set('level', levelFilter);
+      if (hostelFilter !== 'ALL') params.set('hostel', hostelFilter);
+      if (programmeFilter !== 'ALL') params.set('programme', programmeFilter);
+      if (statusFilter !== 'ALL') params.set('status', statusFilter);
+      if (deptFilter !== 'ALL') params.set('department', deptFilter);
+      if (familyFilter !== 'ALL') params.set('familyUnit', familyFilter);
+
+      const res = await fetch(`/api/members?${params.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setMembers(data.members || []);
       }
-      const authData = await authRes.json();
-      setCurrentExecId(authData.user?.id || null);
-      await Promise.all([loadStats(), loadFamilyUnits(), loadMembers(), loadDbHealth(), loadExecutives()]);
     } catch (err) {
-      console.error(err);
-      router.push('/login');
-    } finally {
-      setLoading(false);
+      console.error('Failed to load members:', err);
     }
-  };
+  }, [searchQuery, levelFilter, hostelFilter, programmeFilter, statusFilter, deptFilter, familyFilter]);
+
+  useEffect(() => {
+    const checkAuthAndLoad = async () => {
+      try {
+        setLoading(true);
+        const authRes = await fetch('/api/auth/me');
+        if (!authRes.ok) {
+          router.push('/login');
+          return;
+        }
+        const authData = await authRes.json();
+        setCurrentExecId(authData.user?.id || null);
+        await Promise.all([loadStats(), loadFamilyUnits(), loadMembers(), loadDbHealth(), loadExecutives()]);
+      } catch (err) {
+        console.error(err);
+        router.push('/login');
+      } finally {
+        setLoading(false);
+      }
+    };
+    checkAuthAndLoad();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router]);
 
   const showNotice = (message: string, type: 'success' | 'error' = 'success') => {
     setNotification({ type, message });
@@ -293,27 +314,6 @@ export default function DashboardPage() {
     }
   };
 
-  const loadMembers = async () => {
-    try {
-      const params = new URLSearchParams();
-      if (searchQuery) params.set('q', searchQuery);
-      if (levelFilter !== 'ALL') params.set('level', levelFilter);
-      if (hostelFilter !== 'ALL') params.set('hostel', hostelFilter);
-      if (programmeFilter !== 'ALL') params.set('programme', programmeFilter);
-      if (statusFilter !== 'ALL') params.set('status', statusFilter);
-      if (deptFilter !== 'ALL') params.set('department', deptFilter);
-      if (familyFilter !== 'ALL') params.set('familyUnit', familyFilter);
-
-      const res = await fetch(`/api/members?${params.toString()}`);
-      if (res.ok) {
-        const data = await res.json();
-        setMembers(data.members || []);
-      }
-    } catch (err) {
-      console.error('Failed to load members:', err);
-    }
-  };
-
   // Reload when filters change
   useEffect(() => {
     if (!loading) {
@@ -322,7 +322,7 @@ export default function DashboardPage() {
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [searchQuery, levelFilter, hostelFilter, programmeFilter, statusFilter, deptFilter, familyFilter]);
+  }, [loading, loadMembers]);
 
   // Bulk selection helpers
   const handleSelectAll = () => {
@@ -542,129 +542,177 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#00205B] tracking-tight">
+      {/* Secretariat Command Header */}
+      <div className="bg-gradient-to-br from-[#00205B] via-[#002B7F] to-[#04112B] rounded-3xl p-5 sm:p-7 text-white shadow-xl border border-white/10 mb-6 relative overflow-hidden">
+        <div className="absolute inset-0 bg-institutional-grid pointer-events-none" />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-widest uppercase bg-[#FACC15]/15 text-[#FACC15] border border-[#FACC15]/30">
+                Secretariat Command Hub
+              </span>
+              {dbHealth && (
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border inline-flex items-center gap-1 ${
+                    dbHealth.database === 'turso'
+                      ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/30'
+                      : dbHealth.persistent
+                      ? 'bg-white/10 text-white/90 border-white/20'
+                      : 'bg-[#DC2626]/20 text-red-200 border-[#DC2626]/40'
+                  }`}
+                >
+                  <Database className="w-3 h-3" />
+                  {dbHealth.database === 'turso'
+                    ? 'Turso Cloud'
+                    : dbHealth.persistent
+                    ? 'Local SQLite'
+                    : 'Ephemeral DB'}
+                </span>
+              )}
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               Executive Admin Dashboard
             </h1>
-            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-yellow-100 text-yellow-700 border border-yellow-300">
-              SECRETARIAT
+            <p className="text-xs sm:text-sm text-white/75 mt-1">
+              Manage membership census records, outreach, residential Family Units, and authorized executives.
+            </p>
+          </div>
+
+          {/* Global Action Toolbar */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => {
+                loadMembers();
+                loadStats();
+                loadFamilyUnits();
+                showNotice('Data refreshed');
+              }}
+              className="p-2.5 rounded-xl border border-white/15 bg-white/10 hover:bg-white/15 text-white transition-all"
+              title="Refresh Directory"
+            >
+              <RefreshCw className="w-4 h-4" />
+            </button>
+            <button
+              onClick={handleExportCsv}
+              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 transition-all"
+            >
+              <Download className="w-4 h-4 text-[#FACC15]" />
+              <span>Export CSV</span>
+            </button>
+            <button
+              onClick={openNewFamilyModal}
+              className="px-4 py-2.5 rounded-xl bg-[#04112B]/80 hover:bg-[#04112B] border border-white/20 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 transition-all active:scale-95"
+            >
+              <Plus className="w-4 h-4 text-[#FACC15]" />
+              <span>New Cell</span>
+            </button>
+            <button
+              onClick={() => setShowAddMemberModal(true)}
+              className="px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-[#00205B] font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-2 transition-all active:scale-95"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Add Member</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 1. Overview KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter('ALL');
+            setFamilyFilter('ALL');
+            setActiveTab('directory');
+          }}
+          className="text-left bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-[#0038A8]/40 transition-all relative overflow-hidden"
+        >
+          <div className="absolute top-0 inset-x-0 h-1 bg-[#00205B]" />
+          <div className="flex items-center justify-between text-slate-500 mb-2">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider">Total Members</span>
+            <span className="w-8 h-8 rounded-lg bg-[#EEF4FF] flex items-center justify-center">
+              <Users className="w-4 h-4 text-[#00205B]" />
             </span>
-            {dbHealth && (
-              <span
-                className={`px-2 py-0.5 rounded text-[11px] font-bold border inline-flex items-center gap-1 ${
-                  dbHealth.database === 'turso'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : dbHealth.persistent
-                    ? 'bg-blue-50 text-[#00205B] border-blue-200'
-                    : 'bg-red-50 text-red-700 border-red-200'
-                }`}
-              >
-                <Database className="w-3 h-3" />
-                {dbHealth.database === 'turso'
-                  ? 'Turso Cloud'
-                  : dbHealth.persistent
-                  ? 'Local SQLite'
-                  : 'Ephemeral DB'}
-              </span>
-            )}
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Membership records, contact outreach, and Family Unit cell management
-          </p>
-        </div>
+          <div className="text-2xl sm:text-3xl font-black text-[#00205B] tabular-nums">
+            {stats?.totalMembers || 0}
+          </div>
+          <p className="text-[11px] text-slate-400 mt-1">All registered records</p>
+        </button>
 
-        {/* Global Action Buttons */}
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <button
-            onClick={() => {
-              loadMembers();
-              loadStats();
-              loadFamilyUnits();
-              showNotice('Data refreshed');
-            }}
-            className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 shadow-sm transition-all"
-            title="Refresh Directory"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setShowAddMemberModal(true)}
-            className="px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-[#00205B] font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2 transition-all active:scale-95"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>Add Member</span>
-          </button>
-          <button
-            onClick={handleExportCsv}
-            className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#00205B] font-semibold text-xs sm:text-sm shadow-sm flex items-center gap-2 transition-all"
-          >
-            <Download className="w-4 h-4 text-yellow-500" />
-            <span>Export CSV</span>
-          </button>
-          <button
-            onClick={openNewFamilyModal}
-            className="px-4 py-2.5 rounded-xl bg-[#00205B] hover:bg-[#0038A8] text-white font-semibold text-xs sm:text-sm shadow flex items-center gap-2 transition-all active:scale-95"
-          >
-            <Plus className="w-4 h-4 text-yellow-400" />
-            <span>New Family Unit</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter('Pentecost Member');
+            setActiveTab('directory');
+          }}
+          className="text-left bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-[#DC2626]/40 transition-all relative overflow-hidden"
+        >
+          <div className="absolute top-0 inset-x-0 h-1 bg-[#DC2626]" />
+          <div className="flex items-center justify-between text-slate-500 mb-2">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider">Pentecost</span>
+            <span className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center">
+              <UserCheck className="w-4 h-4 text-[#DC2626]" />
+            </span>
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-[#DC2626] tabular-nums">
+            {stats?.pentecostCount || 0}
+          </div>
+          <p className="text-[11px] text-slate-400 mt-1">COP members</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter('Associate');
+            setActiveTab('directory');
+          }}
+          className="text-left bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-[#0038A8]/40 transition-all relative overflow-hidden"
+        >
+          <div className="absolute top-0 inset-x-0 h-1 bg-[#0038A8]" />
+          <div className="flex items-center justify-between text-slate-500 mb-2">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider">Associates</span>
+            <span className="w-8 h-8 rounded-lg bg-[#EEF4FF] flex items-center justify-center">
+              <UserPlus className="w-4 h-4 text-[#0038A8]" />
+            </span>
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-[#0038A8] tabular-nums">
+            {stats?.associateCount || 0}
+          </div>
+          <p className="text-[11px] text-slate-400 mt-1">Associate brethren</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setFamilyFilter('UNASSIGNED');
+            setActiveTab('directory');
+          }}
+          className="text-left bg-white p-4 sm:p-5 rounded-2xl border border-yellow-300/80 shadow-sm hover:border-yellow-400 transition-all relative overflow-hidden"
+        >
+          <div className="absolute top-0 inset-x-0 h-1 bg-[#FACC15]" />
+          <div className="flex items-center justify-between text-yellow-800 mb-2">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider">Unassigned</span>
+            <span className="w-8 h-8 rounded-lg bg-yellow-50 flex items-center justify-center">
+              <UserX className="w-4 h-4 text-yellow-600" />
+            </span>
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-[#00205B] tabular-nums">
+            {stats?.unassignedCount || 0}
+          </div>
+          <p className="text-[11px] text-yellow-700 mt-1">Tap to assign cells</p>
+        </button>
       </div>
 
-      {/* 1. Overview Stats Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        {/* Total Registered Members */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Total Members</span>
-            <Users className="w-5 h-5 text-[#00205B]" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-[#00205B]">{stats?.totalMembers || 0}</div>
-          <p className="text-[11px] text-slate-400 mt-1">Registered students</p>
-        </div>
-
-        {/* Pentecost Members */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Pentecost</span>
-            <UserCheck className="w-5 h-5 text-red-600" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-red-700">{stats?.pentecostCount || 0}</div>
-          <p className="text-[11px] text-slate-400 mt-1">COP baptized/members</p>
-        </div>
-
-        {/* Associates Count */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Associates</span>
-            <UserPlus className="w-5 h-5 text-yellow-500" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-yellow-500">{stats?.associateCount || 0}</div>
-          <p className="text-[11px] text-slate-400 mt-1">Associate brothers/sisters</p>
-        </div>
-
-        {/* Unassigned Members */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-yellow-200 bg-yellow-50/40 shadow-sm">
-          <div className="flex items-center justify-between text-yellow-700 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Unassigned</span>
-            <UserX className="w-5 h-5 text-yellow-500" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-yellow-600">{stats?.unassignedCount || 0}</div>
-          <p className="text-[11px] text-yellow-700/80 mt-1">Need Family Unit grouping</p>
-        </div>
-      </div>
-
-      {/* Tabs Navigation */}
-      <div className="flex border-b border-slate-200 mb-6 gap-2 overflow-x-auto">
+      {/* Segmented Pill Tabs Navigation */}
+      <div className="bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-1.5 mb-6 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setActiveTab('directory')}
-          className={`pb-3 px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 transition-colors ${
+          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all shrink-0 ${
             activeTab === 'directory'
-              ? 'border-[#00205B] text-[#00205B]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#00205B] text-[#FACC15] shadow-sm'
+              : 'text-slate-600 hover:text-[#00205B] hover:bg-slate-50'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -673,38 +721,38 @@ export default function DashboardPage() {
 
         <button
           onClick={() => setActiveTab('family_units')}
-          className={`pb-3 px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 transition-colors ${
+          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all shrink-0 ${
             activeTab === 'family_units'
-              ? 'border-[#00205B] text-[#00205B]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#00205B] text-[#FACC15] shadow-sm'
+              : 'text-slate-600 hover:text-[#00205B] hover:bg-slate-50'
           }`}
         >
           <Building className="w-4 h-4" />
-          <span>Family Units & Home Cells ({familyUnits.length})</span>
+          <span>Family Units ({familyUnits.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('analytics')}
-          className={`pb-3 px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${
+          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all shrink-0 ${
             activeTab === 'analytics'
-              ? 'border-[#00205B] text-[#00205B]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#00205B] text-[#FACC15] shadow-sm'
+              : 'text-slate-600 hover:text-[#00205B] hover:bg-slate-50'
           }`}
         >
           <Layers className="w-4 h-4" />
-          <span>Demographics & Breakdown</span>
+          <span>Demographics</span>
         </button>
 
         <button
           onClick={() => setActiveTab('security')}
-          className={`pb-3 px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap ${
+          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all shrink-0 ${
             activeTab === 'security'
-              ? 'border-[#00205B] text-[#00205B]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'bg-[#00205B] text-[#FACC15] shadow-sm'
+              : 'text-slate-600 hover:text-[#00205B] hover:bg-slate-50'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
-          <span>Executives & Database</span>
+          <span>Executives &amp; DB</span>
         </button>
       </div>
 
@@ -1504,7 +1552,7 @@ export default function DashboardPage() {
 
       {/* ===================== MODAL: ADD MEMBER MANUALLY ===================== */}
       {showAddMemberModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
               <div>
@@ -1684,7 +1732,7 @@ export default function DashboardPage() {
 
       {/* ===================== MODAL: BULK ASSIGN TO FAMILY UNIT ===================== */}
       {showBulkModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-extrabold text-lg text-[#00205B]">Bulk Assign to Family Unit</h3>
@@ -1745,7 +1793,7 @@ export default function DashboardPage() {
 
       {/* ===================== MODAL: CREATE / EDIT FAMILY UNIT ===================== */}
       {showFamilyModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-extrabold text-lg text-[#00205B]">
@@ -1839,7 +1887,7 @@ export default function DashboardPage() {
 
       {/* ===================== DRAWER / MODAL: MEMBER DETAIL & EDIT ===================== */}
       {viewingMember && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
           <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200">
             {/* Drawer Header */}
             <div className="flex items-start justify-between pb-4 border-b border-slate-200">

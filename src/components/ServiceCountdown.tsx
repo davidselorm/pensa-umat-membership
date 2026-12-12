@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Clock, Calendar, MapPin } from 'lucide-react';
+import { MapPin, CalendarClock } from 'lucide-react';
 
 interface TimeLeft {
   days: number;
@@ -21,17 +21,15 @@ export default function ServiceCountdown() {
 
     const calculateNextService = () => {
       const now = new Date();
-      const currentDay = now.getDay(); // 0 is Sunday, 3 is Wednesday, 5 is Friday
+      const currentDay = now.getDay();
       const currentHour = now.getHours();
       const currentMinute = now.getMinutes();
 
-      let target = new Date();
+      const target = new Date();
       let title = 'Sunday Divine Service';
       let loc = 'UMaT Main Auditorium';
 
-      if (
-        (currentDay === 0 && (currentHour < 7 || (currentHour === 7 && currentMinute < 30)))
-      ) {
+      if (currentDay === 0 && (currentHour < 7 || (currentHour === 7 && currentMinute < 30))) {
         target.setHours(7, 30, 0, 0);
         title = 'Sunday Divine Service (Session 1)';
         loc = 'UMaT Main Auditorium';
@@ -44,10 +42,7 @@ export default function ServiceCountdown() {
         target.setHours(18, 30, 0, 0);
         title = 'Midweek Word & Miracle Service';
         loc = 'Campus Fellowship Center';
-      } else if (
-        currentDay < 5 ||
-        (currentDay === 5 && currentHour < 21)
-      ) {
+      } else if (currentDay < 5 || (currentDay === 5 && currentHour < 21)) {
         const daysUntilFriday = (5 - currentDay + 7) % 7 || (currentDay === 5 ? 0 : 7);
         target.setDate(now.getDate() + daysUntilFriday);
         target.setHours(21, 0, 0, 0);
@@ -79,80 +74,56 @@ export default function ServiceCountdown() {
     return () => clearInterval(interval);
   }, []);
 
-  if (!mounted) {
-    return null;
-  }
+  const pad = (n: number) => (mounted ? String(n).padStart(2, '0') : '--');
 
-  const pad = (n: number) => String(n).padStart(2, '0');
+  const units = [
+    { label: 'Days', value: pad(timeLeft.days), accent: 'text-[#FACC15]' },
+    { label: 'Hours', value: pad(timeLeft.hours), accent: 'text-white' },
+    { label: 'Mins', value: pad(timeLeft.minutes), accent: 'text-white' },
+    { label: 'Secs', value: pad(timeLeft.seconds), accent: 'text-[#FACC15]' },
+  ];
 
   return (
-    <div className="bg-[#00205B] border border-yellow-400/30 rounded-2xl p-5 shadow-2xl text-white max-w-4xl mx-auto backdrop-blur-md">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
-        <div className="flex items-center gap-2.5">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
-          </span>
-          <span className="text-xs uppercase font-bold text-yellow-300 tracking-wider">
-            Next Fellowship Gathering
-          </span>
-        </div>
+    <div className="bg-white rounded-2xl border border-[#00205B]/15 shadow-xl shadow-[#04112B]/10 overflow-hidden">
+      <div className="bg-gradient-to-r from-[#00205B] via-[#002B7F] to-[#04112B] p-5 sm:p-6 text-white">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          {/* Left Metadata */}
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-wider text-[#FACC15]">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#DC2626] opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#DC2626]" />
+                </span>
+                Next Campus Gathering
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs text-white/75 font-medium">
+                <MapPin className="w-3.5 h-3.5 text-[#FACC15]" />
+                <span>{venue}</span>
+              </span>
+            </div>
 
-        <div className="flex items-center gap-2 text-xs text-white/80">
-          <MapPin className="w-3.5 h-3.5 text-red-500" />
-          <span>{venue}</span>
-        </div>
-      </div>
-
-      <div className="py-4 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div>
-          <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
-            {nextServiceTitle}
-          </h3>
-          <p className="text-xs text-white/70 mt-0.5">
-            Count down with us to our next on-campus encounter
-          </p>
-        </div>
-
-        {/* Counter digits */}
-        <div className="flex items-center gap-2 sm:gap-3 text-center">
-          <div className="bg-[#04112B] border border-[#0038A8]/60 rounded-xl px-3.5 py-2 min-w-[58px]">
-            <span className="text-xl sm:text-2xl font-black text-yellow-400 font-mono">
-              {pad(timeLeft.days)}
-            </span>
-            <span className="text-[9px] uppercase tracking-wider text-white/70 block font-semibold mt-0.5">
-              Days
-            </span>
+            <h3 className="text-lg sm:text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
+              <CalendarClock className="w-5 h-5 text-[#FACC15] hidden sm:inline-block shrink-0" />
+              <span>{nextServiceTitle}</span>
+            </h3>
           </div>
-          <span className="text-yellow-400 font-bold">:</span>
 
-          <div className="bg-[#04112B] border border-[#0038A8]/60 rounded-xl px-3.5 py-2 min-w-[58px]">
-            <span className="text-xl sm:text-2xl font-black text-white font-mono">
-              {pad(timeLeft.hours)}
-            </span>
-            <span className="text-[9px] uppercase tracking-wider text-white/70 block font-semibold mt-0.5">
-              Hours
-            </span>
-          </div>
-          <span className="text-yellow-400 font-bold">:</span>
-
-          <div className="bg-[#04112B] border border-[#0038A8]/60 rounded-xl px-3.5 py-2 min-w-[58px]">
-            <span className="text-xl sm:text-2xl font-black text-white font-mono">
-              {pad(timeLeft.minutes)}
-            </span>
-            <span className="text-[9px] uppercase tracking-wider text-white/70 block font-semibold mt-0.5">
-              Mins
-            </span>
-          </div>
-          <span className="text-yellow-400 font-bold">:</span>
-
-          <div className="bg-[#04112B] border border-[#0038A8]/60 rounded-xl px-3.5 py-2 min-w-[58px]">
-            <span className="text-xl sm:text-2xl font-black text-red-500 font-mono">
-              {pad(timeLeft.seconds)}
-            </span>
-            <span className="text-[9px] uppercase tracking-wider text-white/70 block font-semibold mt-0.5">
-              Secs
-            </span>
+          {/* Right Tabular Countdown */}
+          <div className="grid grid-cols-4 gap-2 sm:gap-2.5 w-full lg:w-auto">
+            {units.map((u) => (
+              <div
+                key={u.label}
+                className="bg-[#04112B]/85 border border-white/15 rounded-xl px-3 py-2.5 text-center min-w-[64px] sm:min-w-[74px]"
+              >
+                <span className={`text-xl sm:text-2xl font-black tabular-nums tracking-tight block leading-none ${u.accent}`}>
+                  {u.value}
+                </span>
+                <span className="text-[10px] uppercase tracking-widest text-white/60 font-bold block mt-1">
+                  {u.label}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
