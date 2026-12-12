@@ -134,6 +134,17 @@ async function executeTurso(sql: string, params: any[] = []): Promise<{ rows: an
   return { rows, changes };
 }
 
+// Canonical identity normalizers for strict one-submission-per-person enforcement
+export function normalizePhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (!digits) return '';
+  return digits.length >= 9 ? digits.slice(-9) : digits;
+}
+
+export function normalizeName(name: string): string {
+  return name.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
 // Check if we are using Turso
 export function isUsingTurso(): boolean {
   return Boolean(TURSO_URL && TURSO_TOKEN);
@@ -221,6 +232,8 @@ async function _runInit(): Promise<void> {
       officership_status TEXT NOT NULL DEFAULT 'None',
       home_location TEXT NOT NULL DEFAULT '',
       department TEXT NOT NULL,
+      phone_normalized TEXT NOT NULL DEFAULT '',
+      name_normalized TEXT NOT NULL DEFAULT '',
       family_unit_id TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
@@ -263,6 +276,8 @@ async function _runInit(): Promise<void> {
         officership_status TEXT NOT NULL DEFAULT 'None',
         home_location TEXT NOT NULL DEFAULT '',
         department TEXT NOT NULL,
+        phone_normalized TEXT NOT NULL DEFAULT '',
+        name_normalized TEXT NOT NULL DEFAULT '',
         family_unit_id TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
@@ -291,6 +306,10 @@ async function _runInit(): Promise<void> {
     "ALTER TABLE members ADD COLUMN room_number TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE members ADD COLUMN is_cop_minister_child TEXT NOT NULL DEFAULT 'No'",
     "ALTER TABLE members ADD COLUMN officership_status TEXT NOT NULL DEFAULT 'None'",
+    "ALTER TABLE members ADD COLUMN phone_normalized TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE members ADD COLUMN name_normalized TEXT NOT NULL DEFAULT ''",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_members_phone_unique ON members(phone_normalized) WHERE phone_normalized != ''",
+    "CREATE INDEX IF NOT EXISTS idx_members_name_norm ON members(name_normalized)",
   ];
   for (const migrationSql of columnMigrations) {
     try {
@@ -300,7 +319,7 @@ async function _runInit(): Promise<void> {
         getLocalDb().exec(migrationSql);
       }
     } catch {
-      // Column already exists
+      // Column or index already exists
     }
   }
 

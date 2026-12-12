@@ -4,6 +4,7 @@ import { get } from './db';
 import { Executive } from './types';
 
 const SESSION_COOKIE_NAME = 'pensa_exec_token';
+const SUBMISSION_COOKIE_NAME = 'pensa_census_submitted';
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
 // Password hashing using scrypt
@@ -88,4 +89,44 @@ export async function getCurrentExecutive(): Promise<Executive | null> {
   return user || null;
 }
 
-export { SESSION_COOKIE_NAME };
+export function createSubmissionToken(memberId: string): string {
+  const payload = {
+    memberId,
+    iat: Date.now(),
+    exp: Date.now() + 180 * 24 * 60 * 60 * 1000, // 180 days (academic semester)
+  };
+  const payloadStr = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const signature = crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(`census:${payloadStr}`)
+    .digest('base64url');
+  return `${payloadStr}.${signature}`;
+}
+
+export function parseSubmissionToken(token: string): { memberId: string } | null {
+  try {
+    const [payloadStr, signature] = token.split('.');
+    if (!payloadStr || !signature) return null;
+
+    const expectedSig = crypto
+      .createHmac('sha256', SESSION_SECRET)
+      .update(`census:${payloadStr}`)
+      .digest('base64url');
+
+    if (expectedSig.length !== signature.length) return null;
+
+    const sigBuffer = Buffer.from(signature);
+    const expectedBuffer = Buffer.from(expectedSig);
+    if (!crypto.timingSafeEqual(sigBuffer, expectedBuffer)) return null;
+
+    const payload = JSON.parse(Buffer.from(payloadStr, 'base64url').toString('utf8'));
+    if (!payload.memberId) return null;
+    if (payload.exp && Date.now() > payload.exp) return null;
+
+    return { memberId: payload.memberId };
+  } catch {
+    return null;
+  }
+}
+
+export { SESSION_COOKIE_NAME, SUBMISSION_COOKIE_NAME };

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { get, run } from '@/lib/db';
+import { get, run, normalizePhone, normalizeName } from '@/lib/db';
 import { getCurrentExecutive } from '@/lib/auth';
 
 export async function GET(
@@ -78,6 +78,16 @@ export async function PATCH(
       }
     }
 
+    if (body.phone !== undefined) {
+      updateFields.push('phone_normalized = ?');
+      values.push(normalizePhone(String(body.phone || '')));
+    }
+
+    if (body.full_name !== undefined) {
+      updateFields.push('name_normalized = ?');
+      values.push(normalizeName(String(body.full_name || '')));
+    }
+
     if (updateFields.length === 0) {
       return NextResponse.json({ error: 'No fields to update' }, { status: 400 });
     }
@@ -94,7 +104,13 @@ export async function PATCH(
     );
 
     return NextResponse.json({ success: true, message: 'Member updated successfully' });
-  } catch (error) {
+  } catch (error: any) {
+    if (String(error?.message || '').toLowerCase().includes('unique')) {
+      return NextResponse.json(
+        { error: 'Another member already uses this contact number.' },
+        { status: 409 }
+      );
+    }
     console.error('Error updating member:', error);
     return NextResponse.json({ error: 'Failed to update member' }, { status: 500 });
   }

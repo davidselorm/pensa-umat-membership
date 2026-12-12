@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server';
-import { query, get, run } from '@/lib/db';
-import { getCurrentExecutive } from '@/lib/auth';
+import { cookies } from 'next/headers';
+import { query, get, run, normalizePhone, normalizeName } from '@/lib/db';
+import {
+  getCurrentExecutive,
+  createSubmissionToken,
+  parseSubmissionToken,
+  SUBMISSION_COOKIE_NAME,
+} from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,6 +92,32 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    const executive = await getCurrentExecutive();
+
+    // Layer 1 (Device Lock for public users): prevent repeat submissions from the same browser
+    if (!executive) {
+      const existingToken = cookies().get(SUBMISSION_COOKIE_NAME)?.value;
+      if (existingToken) {
+        const parsed = parseSubmissionToken(existingToken);
+        if (parsed?.memberId) {
+          const stillExists = await get<{ id: string }>(
+            'SELECT id FROM members WHERE id = ? LIMIT 1',
+            [parsed.memberId]
+          );
+          if (stillExists) {
+            return NextResponse.json(
+              {
+                error: `A census registration has already been submitted from this device (Ref: ${stillExists.id}). Each member may submit only once. Please contact a PENSA executive if you need to update your details.`,
+                alreadySubmitted: true,
+                memberId: stillExists.id,
+              },
+              { status: 409 }
+            );
+          }
+        }
+      }
+    }
+
     const body = await req.json();
     const {
       full_name,
@@ -124,52 +156,81 @@ export async function POST(req: Request) {
       );
     }
 
+    const cleanedFullName = full_name.trim().replace(/\s+/g, ' ');
     const trimmedEmail = (email || '').trim().toLowerCase();
     const trimmedPhone = phone.trim();
+    const phoneNormalized = normalizePhone(trimmedPhone);
+    const nameNormalized = normalizeName(cleanedFullName);
 
-    // Duplicate detection: extract last 9 digits of phone to match local & international variations
-    const digitsOnly = trimmedPhone.replace(/\D/g, '');
-    const phoneSuffix = digitsOnly.length >= 9 ? digitsOnly.slice(-9) : digitsOnly;
-
-    let existing: { id: string; full_name: string } | undefined;
-
-    if (trimmedEmail && phoneSuffix.length >= 6) {
-      existing = await get<{ id: string; full_name: string }>(
-        `SELECT id, full_name FROM members 
-         WHERE (email != '' AND LOWER(email) = LOWER(?))
-            OR REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', '') LIKE ?
-         LIMIT 1`,
-        [trimmedEmail, `%${phoneSuffix}`]
-      );
-    } else if (phoneSuffix.length >= 6) {
-      existing = await get<{ id: string; full_name: string }>(
-        `SELECT id, full_name FROM members 
-         WHERE REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', '') LIKE ?
-         LIMIT 1`,
-        [`%${phoneSuffix}`]
-      );
-    } else if (trimmedEmail) {
-      existing = await get<{ id: string; full_name: string }>(
-        `SELECT id, full_name FROM members WHERE email != '' AND LOWER(email) = LOWER(?) LIMIT 1`,
-        [trimmedEmail]
+    if (phoneNormalized.length < 9) {
+      return NextResponse.json(
+        { error: 'Please enter a valid 10-digit Ghanaian contact number (e.g. 024 123 4567).' },
+        { status: 400 }
       );
     }
 
-    const executive = await getCurrentExecutive();
+    // Layer 2 (Phone Number Check): canonical last-9-digits match across all formatting variations
+    const existingByPhone = await get<{ id: string; full_name: string }>(
+      `SELECT id, full_name FROM members
+       WHERE phone_normalized = ?
+          OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', ''), '(', ''), ')', '') LIKE ?
+       LIMIT 1`,
+      [phoneNormalized, `%${phoneNormalized}`]
+    );
 
-    if (existing) {
+    if (existingByPhone) {
       return NextResponse.json(
         {
           error: executive
-            ? `A member with this contact is already registered (${existing.full_name}).`
-            : 'A member with this phone number is already registered. If you need to update your details, please contact a PENSA executive.',
+            ? `A member with this contact number is already registered (${existingByPhone.full_name}).`
+            : 'This phone number has already been used to submit the PENSA UMaT census. Each member can register only once — please contact a PENSA executive to update your record.',
+          alreadySubmitted: true,
         },
         { status: 409 }
       );
     }
 
-    const assignedFamilyUnitId = executive ? (family_unit_id || null) : null;
+    // Layer 3 (Normalized Full Name Check): blocks repeat submissions even with a second SIM card
+    const existingByName = await get<{ id: string; full_name: string }>(
+      `SELECT id, full_name FROM members
+       WHERE name_normalized = ?
+          OR LOWER(TRIM(full_name)) = ?
+       LIMIT 1`,
+      [nameNormalized, nameNormalized]
+    );
 
+    if (existingByName) {
+      return NextResponse.json(
+        {
+          error: executive
+            ? `A member with the full name "${existingByName.full_name}" is already registered.`
+            : 'A registration under this full name already exists in the PENSA UMaT census. Each member may submit only once. If you share an exact full name with another member, include your middle name or contact a PENSA executive.',
+          alreadySubmitted: true,
+        },
+        { status: 409 }
+      );
+    }
+
+    // Optional Email check (only when email is non-empty)
+    if (trimmedEmail) {
+      const existingByEmail = await get<{ id: string; full_name: string }>(
+        `SELECT id, full_name FROM members WHERE email != '' AND LOWER(email) = LOWER(?) LIMIT 1`,
+        [trimmedEmail]
+      );
+      if (existingByEmail) {
+        return NextResponse.json(
+          {
+            error: executive
+              ? `A member with this email is already registered (${existingByEmail.full_name}).`
+              : 'This email address has already been registered. Please contact a PENSA executive if you need to update your details.',
+            alreadySubmitted: true,
+          },
+          { status: 409 }
+        );
+      }
+    }
+
+    const assignedFamilyUnitId = executive ? (family_unit_id || null) : null;
     const id = `mem_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const now = new Date().toISOString();
 
@@ -178,11 +239,11 @@ export async function POST(req: Request) {
         id, full_name, phone, email, dob, programme,
         year_level, hostel, room_number, is_cop_minister_child,
         membership_status, officership_status, home_location,
-        department, family_unit_id, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        department, phone_normalized, name_normalized, family_unit_id, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
-        full_name.trim(),
+        cleanedFullName,
         trimmedPhone,
         trimmedEmail,
         dob.trim(),
@@ -195,13 +256,15 @@ export async function POST(req: Request) {
         officership_status.trim(),
         (home_location || '').trim(),
         department.trim(),
+        phoneNormalized,
+        nameNormalized,
         assignedFamilyUnitId,
         now,
         now,
       ]
     );
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       {
         success: true,
         memberId: id,
@@ -209,7 +272,34 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
-  } catch (error) {
+
+    // Issue signed HttpOnly semester submission cookie for public registrants
+    if (!executive) {
+      response.cookies.set({
+        name: SUBMISSION_COOKIE_NAME,
+        value: createSubmissionToken(id),
+        httpOnly: true,
+        path: '/',
+        maxAge: 60 * 60 * 24 * 180, // 180 days
+        sameSite: 'lax',
+        secure: req.headers.get('x-forwarded-proto') === 'https' || req.url.startsWith('https://'),
+      });
+    }
+
+    return response;
+  } catch (error: any) {
+    // Atomic database-level UNIQUE index catch (handles rapid double-click race conditions)
+    if (String(error?.message || '').toLowerCase().includes('unique')) {
+      return NextResponse.json(
+        {
+          error:
+            'This contact number is already registered in the PENSA UMaT census. Each member may submit only once.',
+          alreadySubmitted: true,
+        },
+        { status: 409 }
+      );
+    }
+
     console.error('Registration error:', error);
     return NextResponse.json(
       { error: 'Internal server error while processing registration.' },

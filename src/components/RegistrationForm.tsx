@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -12,6 +12,7 @@ import {
   Church,
   ArrowRight,
   Building2,
+  Lock,
 } from 'lucide-react';
 import {
   YEAR_LEVELS,
@@ -99,6 +100,8 @@ const MONTHS = [
   { value: '12', label: '12 — December', maxDays: 31 },
 ];
 
+const PASS_STORAGE_KEY = 'pensa_umat_census_pass';
+
 const NEEDS_CUSTOM_HOSTEL = new Set([
   'Other Hostel (Specify Name & Location)',
   'Neither a Hall nor a Hostel (Describe Location)',
@@ -108,8 +111,52 @@ export default function RegistrationForm() {
   const [form, setForm] = useState<FormState>(initialForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(true);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedData, setSubmittedData] = useState<SubmittedRecord | null>(null);
+  const [lockedMemberId, setLockedMemberId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const checkSubmissionStatus = async () => {
+      try {
+        const res = await fetch('/api/members/submission-status');
+        if (!active) return;
+        if (res.ok) {
+          const data = await res.json();
+          if (data.submitted && data.memberId) {
+            setLockedMemberId(data.memberId);
+            try {
+              const savedRaw = window.localStorage.getItem(PASS_STORAGE_KEY);
+              if (savedRaw) {
+                const parsed = JSON.parse(savedRaw) as SubmittedRecord;
+                if (parsed?.id === data.memberId) {
+                  setSubmittedData(parsed);
+                }
+              }
+            } catch {
+              // ignore storage errors
+            }
+          } else {
+            setLockedMemberId(null);
+            try {
+              window.localStorage.removeItem(PASS_STORAGE_KEY);
+            } catch {
+              // ignore storage errors
+            }
+          }
+        }
+      } catch {
+        // Fallback silently; server POST still enforces uniqueness
+      } finally {
+        if (active) setCheckingStatus(false);
+      }
+    };
+    checkSubmissionStatus();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const isCustomHostel = NEEDS_CUSTOM_HOSTEL.has(form.hostelSelection);
   const isPrivateResidence = form.hostelSelection === 'Neither a Hall nor a Hostel (Describe Location)';
@@ -277,10 +324,17 @@ export default function RegistrationForm() {
         throw new Error(data.error || 'Failed to submit registration');
       }
 
-      setSubmittedData({
+      const record: SubmittedRecord = {
         id: data.memberId || 'REC-' + Date.now().toString().slice(-6),
         ...payload,
-      });
+      };
+      setSubmittedData(record);
+      setLockedMemberId(record.id);
+      try {
+        window.localStorage.setItem(PASS_STORAGE_KEY, JSON.stringify(record));
+      } catch {
+        // ignore storage errors
+      }
       setForm(initialForm);
       setErrors({});
       window.scrollTo({ top: 120, behavior: 'smooth' });
@@ -293,7 +347,16 @@ export default function RegistrationForm() {
     }
   };
 
-  if (submittedData) {
+  if (checkingStatus) {
+    return (
+      <div className="bg-white rounded-3xl border border-[#00205B]/15 shadow-xl p-10 max-w-2xl mx-auto flex flex-col items-center justify-center gap-3 text-center">
+        <Loader2 className="w-7 h-7 animate-spin text-[#00205B]" />
+        <p className="text-xs sm:text-sm font-bold text-[#00205B]">Checking census registration status...</p>
+      </div>
+    );
+  }
+
+  if (submittedData || lockedMemberId) {
     return (
       <motion.div
         initial={{ opacity: 0, scale: 0.92, y: 24 }}
@@ -317,7 +380,7 @@ export default function RegistrationForm() {
                     Official Digital Census Pass
                   </span>
                   <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                    Registration Recorded
+                    Registration Already Recorded
                   </h2>
                 </div>
               </div>
@@ -327,93 +390,109 @@ export default function RegistrationForm() {
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 text-xs">
                 <span className="text-slate-500">Official Reference ID</span>
                 <span className="font-mono font-bold text-[#00205B] bg-[#EEF4FF] px-3 py-1 rounded-lg border border-[#0038A8]/20">
-                  {submittedData.id}
+                  {submittedData?.id || lockedMemberId}
                 </span>
               </div>
 
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Welcome, <strong className="text-[#00205B]">{submittedData.full_name}</strong>. Your record has been securely filed with the PENSA UMaT Secretariat.
+                {submittedData ? (
+                  <>
+                    Thank you, <strong className="text-[#00205B]">{submittedData.full_name}</strong>. Your membership census registration has been recorded with the PENSA UMaT Secretariat.
+                  </>
+                ) : (
+                  <>
+                    A membership census registration has already been submitted from this device and verified in the PENSA UMaT Secretariat directory.
+                  </>
+                )}
               </p>
 
-              <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFD] p-5 text-xs">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5">
-                  <div>
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Full Name
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.full_name}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Contact
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.phone}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Hall / Hostel
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.hostel}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Room Number / Label
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.room_number}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Programme
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.programme}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Level / Year
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.year_level}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Date of Birth (DD/MM)
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.dob}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      CoP Minister&apos;s Child
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.is_cop_minister_child}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Membership Status
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.membership_status}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Officership Status
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.officership_status}</span>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      PENSA Department / Committee / Wing
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.department}</span>
+              {submittedData && (
+                <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFD] p-5 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5">
+                    <div>
+                      <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                        Full Name
+                      </span>
+                      <span className="font-bold text-[#00205B]">{submittedData.full_name}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                        Contact
+                      </span>
+                      <span className="font-bold text-[#00205B]">{submittedData.phone}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                        Hall / Hostel
+                      </span>
+                      <span className="font-bold text-[#00205B]">{submittedData.hostel}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                        Room Number / Label
+                      </span>
+                      <span className="font-bold text-[#00205B]">{submittedData.room_number}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                        Programme
+                      </span>
+                      <span className="font-bold text-[#00205B]">{submittedData.programme}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                        Level / Year
+                      </span>
+                      <span className="font-bold text-[#00205B]">{submittedData.year_level}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                        Date of Birth (DD/MM)
+                      </span>
+                      <span className="font-bold text-[#00205B]">{submittedData.dob}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                        CoP Minister&apos;s Child
+                      </span>
+                      <span className="font-bold text-[#00205B]">{submittedData.is_cop_minister_child}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                        Membership Status
+                      </span>
+                      <span className="font-bold text-[#00205B]">{submittedData.membership_status}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                        Officership Status
+                      </span>
+                      <span className="font-bold text-[#00205B]">{submittedData.officership_status}</span>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                        PENSA Department / Committee / Wing
+                      </span>
+                      <span className="font-bold text-[#00205B]">{submittedData.department}</span>
+                    </div>
                   </div>
                 </div>
+              )}
+
+              <div className="p-3.5 rounded-xl bg-yellow-50/70 border border-yellow-300/60 text-[11px] text-[#00205B] flex items-start gap-2">
+                <Lock className="w-4 h-4 text-[#0038A8] shrink-0 mt-0.5" />
+                <span>
+                  <strong>One submission per member:</strong> To keep our directory accurate, duplicate entries are blocked. If you need to update any detail on your record, please contact a PENSA UMaT executive.
+                </span>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setSubmittedData(null)}
-                  className="px-5 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors"
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+                <Link
+                  href="/"
+                  className="px-5 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors text-center"
                 >
-                  Register Another Member
-                </button>
+                  Back to Home
+                </Link>
                 <Link
                   href="/family-units"
                   className="btn-sheen px-6 py-3 rounded-xl bg-[#00205B] hover:bg-[#0038A8] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors shadow-md"
