@@ -54,7 +54,6 @@ export default function WeeklyServicesShowcase() {
 
   return (
     <section className="relative bg-[#04112B] text-white py-20 sm:py-24 border-y border-white/10 overflow-hidden">
-      <div className="absolute inset-0 bg-institutional-grid pointer-events-none" />
       <div className="absolute top-0 right-1/4 w-[480px] h-[300px] bg-[#0038A8]/30 blur-[130px] rounded-full pointer-events-none animate-aurora" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

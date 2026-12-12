@@ -69,7 +69,6 @@ export default function HostelCellFinder() {
     <div className="bg-white rounded-3xl border border-[#00205B]/15 shadow-2xl shadow-[#04112B]/10 overflow-hidden max-w-4xl mx-auto">
       {/* Top Selector Header */}
       <div className="bg-gradient-to-br from-[#020A1A] via-[#00205B] to-[#04112B] text-white p-6 sm:p-8 relative overflow-hidden">
-        <div className="absolute inset-0 bg-institutional-grid opacity-70 pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <span className="inline-flex items-center gap-1.5 text-[11px] uppercase font-extrabold text-[#FACC15] tracking-[0.2em] mb-1.5">

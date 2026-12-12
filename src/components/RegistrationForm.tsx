@@ -185,7 +185,6 @@ export default function RegistrationForm() {
         >
           <div className="bg-white rounded-[calc(2rem-2px)] overflow-hidden">
             <div className="bg-gradient-to-r from-[#020A1A] via-[#00205B] to-[#04112B] p-6 sm:p-8 text-white relative overflow-hidden">
-              <div className="absolute inset-0 bg-institutional-grid opacity-60 pointer-events-none" />
               <div className="relative z-10 flex items-center gap-3.5">
                 <div className="w-12 h-12 rounded-2xl bg-[#FACC15] text-[#00205B] flex items-center justify-center shrink-0 shadow-lg">
                   <CheckCircle2 className="w-7 h-7" />

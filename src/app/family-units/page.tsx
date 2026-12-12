@@ -54,30 +54,37 @@ export default function FamilyUnitsPage() {
             className="w-full h-full object-cover object-center opacity-25 scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#020A1A]/80 via-[#04112B]/85 to-[#020A1A]" />
-          <div className="absolute inset-0 bg-institutional-grid" />
         </div>
         <InteractiveStageSpotlight />
 
         <div className="max-w-4xl mx-auto text-center relative z-10">
           <Reveal direction="down" distance={16}>
-            <div className="inline-flex items-center gap-3 bg-[#00205B]/80 px-4 py-2 rounded-2xl border border-white/15 shadow-2xl backdrop-blur-xl mb-6">
+            <div className="inline-flex items-center gap-3.5 sm:gap-5 bg-[#00205B]/80 px-5 py-2.5 rounded-2xl border border-white/15 shadow-2xl backdrop-blur-xl mb-6 ring-1 ring-[#FACC15]/25">
               <img
                 src="/images/cop-logo.png"
                 alt="The Church of Pentecost"
-                className="w-9 h-9 object-contain"
+                className="h-7 sm:h-8 w-auto object-contain"
               />
-              <div className="h-5 w-px bg-white/20" />
+              <div className="h-6 w-px bg-white/20 shrink-0" />
               <img
                 src="/images/pensaumatofficial.jpg"
                 alt="Official PENSA UMaT Chapter Logo"
-                className="w-10 h-10 object-contain rounded-full ring-2 ring-[#FACC15]/50"
+                className="w-10 h-10 sm:w-11 sm:h-11 object-cover rounded-full bg-white p-0.5 ring-2 ring-[#FACC15]/70 shrink-0"
               />
-              <div className="h-5 w-px bg-white/20" />
-              <img
-                src="/images/umat-logo.jpg"
-                alt="UMaT Crest"
-                className="w-8 h-8 object-contain rounded-md"
-              />
+              <div className="h-6 w-px bg-white/20 shrink-0" />
+              <div className="flex items-center gap-2 shrink-0">
+                <img
+                  src="/images/umat-crest.png"
+                  alt="University of Mines and Technology Crest"
+                  className="h-9 sm:h-10 w-auto object-contain"
+                />
+                <div className="text-left leading-none">
+                  <span className="text-xs sm:text-sm font-black tracking-tight text-white block">UMaT</span>
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#FACC15]/90 block mt-0.5">
+                    Tarkwa
+                  </span>
+                </div>
+              </div>
             </div>
           </Reveal>
 
@@ -197,7 +204,6 @@ export default function FamilyUnitsPage() {
         <Reveal direction="scale">
           <div className="p-[2px] rounded-[2rem] holographic-gold-border shadow-2xl">
             <div className="bg-gradient-to-r from-[#020A1A] via-[#00205B] to-[#04112B] text-white rounded-[calc(2rem-2px)] p-7 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative overflow-hidden">
-              <div className="absolute inset-0 bg-institutional-grid opacity-60 pointer-events-none" />
               <div className="relative z-10">
                 <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                   Haven&apos;t been placed in a Family Unit yet?

@@ -112,16 +112,17 @@ export default function Navbar() {
           <div className="flex items-center justify-between h-16 sm:h-[68px]">
             {/* Official Crest & Wordmark */}
             <Link href="/" className="flex items-center gap-3 focus:outline-none shrink-0 group">
-              <div className="flex items-center gap-1.5 bg-white/10 p-1.5 rounded-xl border border-white/15 group-hover:border-[#FACC15]/60 group-hover:scale-105 transition-all duration-300">
+              <div className="flex items-center gap-2 bg-white/10 px-2.5 py-1.5 rounded-xl border border-white/15 group-hover:border-[#FACC15]/60 group-hover:scale-105 transition-all duration-300">
                 <img
                   src="/images/cop-logo.png"
                   alt="The Church of Pentecost"
-                  className="w-7 h-7 sm:w-8 sm:h-8 object-contain drop-shadow"
+                  className="h-5 sm:h-6 w-auto object-contain drop-shadow"
                 />
+                <div className="h-4 w-px bg-white/20" />
                 <img
                   src="/images/pensaumatofficial.jpg"
                   alt="Official PENSA UMaT Logo"
-                  className="w-7 h-7 sm:w-8 sm:h-8 object-contain rounded-full drop-shadow"
+                  className="w-7 h-7 sm:w-8 sm:h-8 object-cover rounded-full bg-white p-0.5 drop-shadow"
                 />
               </div>
               <div className="flex flex-col">

@@ -50,7 +50,6 @@ export default function LoginPage() {
 
   return (
     <div className="flex-1 flex flex-col justify-center items-center py-14 px-4 sm:px-6 lg:px-8 bg-[#020A1A] relative overflow-hidden">
-      <div className="absolute inset-0 bg-institutional-grid pointer-events-none" />
       <div className="absolute -top-20 -left-20 w-[440px] h-[440px] bg-[#0038A8]/35 blur-[130px] rounded-full pointer-events-none animate-aurora" />
       <div className="absolute -bottom-20 -right-20 w-[380px] h-[380px] bg-[#DC2626]/20 blur-[130px] rounded-full pointer-events-none animate-aurora-delayed" />
       <InteractiveStageSpotlight />
@@ -75,19 +74,19 @@ export default function LoginPage() {
           <div className="bg-white rounded-[calc(1.85rem-1.5px)] overflow-hidden">
             {/* Institutional Vault Header */}
             <div className="bg-gradient-to-br from-[#020A1A] via-[#00205B] to-[#04112B] text-white p-6 sm:p-7 border-b border-white/10 relative overflow-hidden">
-              <div className="absolute inset-0 bg-institutional-grid opacity-60 pointer-events-none" />
               <div className="relative z-10">
                 <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2 bg-white/10 p-1.5 rounded-xl border border-white/15">
+                  <div className="flex items-center gap-2.5 bg-white/10 px-2.5 py-1.5 rounded-xl border border-white/15">
                     <img
                       src="/images/cop-logo.png"
                       alt="The Church of Pentecost"
-                      className="w-7 h-7 object-contain"
+                      className="h-5 w-auto object-contain"
                     />
+                    <div className="h-4 w-px bg-white/20" />
                     <img
                       src="/images/pensaumatofficial.jpg"
                       alt="Official PENSA UMaT Logo"
-                      className="w-7 h-7 object-contain rounded-full ring-2 ring-[#FACC15]/50"
+                      className="w-7 h-7 object-cover rounded-full bg-white p-0.5 ring-2 ring-[#FACC15]/50"
                     />
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-[#FACC15] bg-[#FACC15]/10 border border-[#FACC15]/30 px-2.5 py-1 rounded-full font-extrabold">

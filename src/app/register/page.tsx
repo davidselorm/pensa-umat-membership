@@ -15,7 +15,6 @@ export default function RegisterPage() {
     <div className="flex-1 bg-[#F8FAFD] pb-20 overflow-x-hidden">
       {/* Institutional Header Stage */}
       <section className="bg-[#020A1A] text-white pt-10 pb-20 sm:pt-14 sm:pb-24 px-4 sm:px-6 lg:px-8 border-b border-white/10 relative overflow-hidden">
-        <div className="absolute inset-0 bg-institutional-grid pointer-events-none" />
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[620px] h-[260px] bg-[#0038A8]/35 blur-[130px] rounded-full pointer-events-none animate-aurora" />
         <InteractiveStageSpotlight />
 
@@ -31,16 +30,17 @@ export default function RegisterPage() {
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-4">
-            <div className="inline-flex items-center gap-2 bg-[#00205B]/85 p-2 rounded-2xl border border-white/15 w-fit shadow-xl backdrop-blur-md">
+            <div className="inline-flex items-center gap-2.5 bg-[#00205B]/85 px-3 py-2 rounded-2xl border border-white/15 w-fit shadow-xl backdrop-blur-md">
               <img
                 src="/images/cop-logo.png"
                 alt="The Church of Pentecost"
-                className="w-8 h-8 object-contain"
+                className="h-6 w-auto object-contain"
               />
+              <div className="h-5 w-px bg-white/20" />
               <img
                 src="/images/pensaumatofficial.jpg"
                 alt="Official PENSA UMaT Logo"
-                className="w-8 h-8 object-contain rounded-full ring-2 ring-[#FACC15]/50"
+                className="w-8 h-8 object-cover rounded-full bg-white p-0.5 ring-2 ring-[#FACC15]/50"
               />
             </div>
             <div>

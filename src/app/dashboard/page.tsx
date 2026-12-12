@@ -545,7 +545,6 @@ export default function DashboardPage() {
 
       {/* Secretariat Command Header */}
       <div className="bg-gradient-to-br from-[#00205B] via-[#002B7F] to-[#04112B] rounded-3xl p-5 sm:p-7 text-white shadow-xl border border-white/10 mb-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-institutional-grid pointer-events-none" />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">

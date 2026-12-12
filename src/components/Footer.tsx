@@ -13,16 +13,17 @@ export default function Footer() {
           {/* Column 1: Identity & Scripture Motto */}
           <div className="lg:col-span-5 space-y-5">
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 bg-white/10 p-2 rounded-2xl border border-white/15">
+              <div className="flex items-center gap-2.5 bg-white/10 px-3 py-2 rounded-2xl border border-white/15">
                 <img
                   src="/images/cop-logo.png"
                   alt="The Church of Pentecost"
-                  className="w-9 h-9 object-contain"
+                  className="h-6 sm:h-7 w-auto object-contain"
                 />
+                <div className="h-5 w-px bg-white/20" />
                 <img
                   src="/images/pensaumatofficial.jpg"
                   alt="Official PENSA UMaT Logo"
-                  className="w-9 h-9 object-contain rounded-full"
+                  className="w-9 h-9 object-cover rounded-full bg-white p-0.5"
                 />
               </div>
               <div>

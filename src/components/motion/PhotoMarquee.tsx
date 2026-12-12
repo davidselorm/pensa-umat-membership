@@ -134,7 +134,6 @@ export default function PhotoMarquee() {
 
   return (
     <section className="relative bg-[#020A1A] py-16 sm:py-20 overflow-hidden border-y border-white/10">
-      <div className="absolute inset-0 bg-institutional-grid opacity-70 pointer-events-none" />
       <div className="absolute -left-24 top-1/2 -translate-y-1/2 w-80 h-80 bg-[#0038A8]/30 blur-[120px] rounded-full pointer-events-none" />
       <div className="absolute -right-24 top-1/2 -translate-y-1/2 w-80 h-80 bg-[#DC2626]/20 blur-[120px] rounded-full pointer-events-none" />
 

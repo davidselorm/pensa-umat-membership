@@ -131,10 +131,9 @@ export default function HomePage() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Cursor-Tracking Interactive Spotlight + Aurora Orbs + Architectural Grid */}
+        {/* Cursor-Tracking Interactive Spotlight + Aurora Orbs */}
         <InteractiveStageSpotlight />
         <div className="absolute inset-0 bg-gradient-to-b from-[#020A1A]/80 via-[#04112B]/65 to-[#020A1A] pointer-events-none z-[1]" />
-        <div className="absolute inset-0 bg-institutional-grid opacity-80 pointer-events-none z-[1]" />
         <div className="absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full bg-[#0038A8]/35 blur-[140px] animate-aurora pointer-events-none z-[1]" />
         <div className="absolute -bottom-24 -right-24 w-[420px] h-[420px] rounded-full bg-[#DC2626]/20 blur-[140px] animate-aurora-delayed pointer-events-none z-[1]" />
 
@@ -145,25 +144,33 @@ export default function HomePage() {
               initial={{ opacity: 0, y: -18, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.75, ease: CINEMA_EASE }}
-              className="inline-flex items-center gap-3 bg-[#00205B]/75 px-4 py-2 rounded-2xl border border-white/15 shadow-2xl shadow-black/40 backdrop-blur-xl mb-6 ring-1 ring-[#FACC15]/20"
+              className="inline-flex items-center gap-3.5 sm:gap-5 bg-[#00205B]/80 px-5 py-2.5 rounded-2xl border border-white/15 shadow-2xl shadow-black/40 backdrop-blur-xl mb-6 ring-1 ring-[#FACC15]/25"
             >
               <img
                 src="/images/cop-logo.png"
                 alt="The Church of Pentecost"
-                className="w-9 h-9 sm:w-10 sm:h-10 object-contain drop-shadow"
+                className="h-7 sm:h-8 w-auto object-contain drop-shadow"
               />
-              <div className="h-5 w-px bg-white/20" />
+              <div className="h-6 w-px bg-white/20 shrink-0" />
               <img
                 src="/images/pensaumatofficial.jpg"
                 alt="Official PENSA UMaT Logo"
-                className="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-full ring-2 ring-[#FACC15]/60 shadow-lg"
+                className="w-10 h-10 sm:w-11 sm:h-11 object-cover rounded-full bg-white p-0.5 ring-2 ring-[#FACC15]/70 shadow-lg shrink-0"
               />
-              <div className="h-5 w-px bg-white/20" />
-              <img
-                src="/images/umat-logo.jpg"
-                alt="UMaT Crest"
-                className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-md"
-              />
+              <div className="h-6 w-px bg-white/20 shrink-0" />
+              <div className="flex items-center gap-2 shrink-0">
+                <img
+                  src="/images/umat-crest.png"
+                  alt="University of Mines and Technology Crest"
+                  className="h-9 sm:h-10 w-auto object-contain drop-shadow"
+                />
+                <div className="text-left leading-none">
+                  <span className="text-xs sm:text-sm font-black tracking-tight text-white block">UMaT</span>
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#FACC15]/90 block mt-0.5">
+                    Tarkwa
+                  </span>
+                </div>
+              </div>
             </motion.div>
 
             {/* Pulsing Institutional Pill */}
@@ -527,7 +534,6 @@ export default function HomePage() {
           <div className="p-[2px] rounded-[2rem] holographic-gold-border shadow-2xl shadow-[#04112B]/25">
             <div className="bg-gradient-to-br from-[#020A1A] via-[#00205B] to-[#04112B] rounded-[calc(2rem-2px)] p-7 sm:p-12 lg:p-14 text-white relative overflow-hidden">
               <InteractiveStageSpotlight />
-              <div className="absolute inset-0 bg-institutional-grid opacity-70 pointer-events-none" />
 
               <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-8 space-y-4">

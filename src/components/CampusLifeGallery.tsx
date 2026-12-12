@@ -367,11 +367,11 @@ export default function CampusLifeGallery() {
                 {/* Top Overlay */}
                 <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
                   <div className="flex items-center gap-2 bg-[#04112B]/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15">
-                    <img src="/images/cop-logo.png" alt="COP" className="w-4 h-4 object-contain" />
+                    <img src="/images/cop-logo.png" alt="COP" className="h-4 w-auto object-contain" />
                     <img
                       src="/images/pensaumatofficial.jpg"
                       alt="PENSA UMaT"
-                      className="w-4 h-4 object-contain rounded-full"
+                      className="w-4 h-4 object-cover rounded-full bg-white p-[1px]"
                     />
                     <span className="text-[11px] font-extrabold text-[#FACC15] tracking-wider uppercase tabular-nums">
                       {activeIndex + 1} / {filtered.length}
