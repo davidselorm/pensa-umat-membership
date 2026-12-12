@@ -62,7 +62,10 @@ export async function PATCH(
       'programme',
       'year_level',
       'hostel',
+      'room_number',
+      'is_cop_minister_child',
       'membership_status',
+      'officership_status',
       'home_location',
       'department',
       'family_unit_id',
@@ -71,7 +74,7 @@ export async function PATCH(
     for (const key of allowed) {
       if (body[key] !== undefined) {
         updateFields.push(`${key} = ?`);
-        values.push(body[key] === '' ? null : body[key]);
+        values.push(key === 'family_unit_id' && body[key] === '' ? null : body[key]);
       }
     }
 

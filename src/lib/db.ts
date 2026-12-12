@@ -210,13 +210,16 @@ async function _runInit(): Promise<void> {
       id TEXT PRIMARY KEY,
       full_name TEXT NOT NULL,
       phone TEXT NOT NULL,
-      email TEXT NOT NULL,
+      email TEXT NOT NULL DEFAULT '',
       dob TEXT NOT NULL,
       programme TEXT NOT NULL,
       year_level TEXT NOT NULL,
       hostel TEXT NOT NULL,
+      room_number TEXT NOT NULL DEFAULT '',
+      is_cop_minister_child TEXT NOT NULL DEFAULT 'No',
       membership_status TEXT NOT NULL,
-      home_location TEXT NOT NULL,
+      officership_status TEXT NOT NULL DEFAULT 'None',
+      home_location TEXT NOT NULL DEFAULT '',
       department TEXT NOT NULL,
       family_unit_id TEXT,
       created_at TEXT NOT NULL,
@@ -249,13 +252,16 @@ async function _runInit(): Promise<void> {
         id TEXT PRIMARY KEY,
         full_name TEXT NOT NULL,
         phone TEXT NOT NULL,
-        email TEXT NOT NULL,
+        email TEXT NOT NULL DEFAULT '',
         dob TEXT NOT NULL,
         programme TEXT NOT NULL,
         year_level TEXT NOT NULL,
         hostel TEXT NOT NULL,
+        room_number TEXT NOT NULL DEFAULT '',
+        is_cop_minister_child TEXT NOT NULL DEFAULT 'No',
         membership_status TEXT NOT NULL,
-        home_location TEXT NOT NULL,
+        officership_status TEXT NOT NULL DEFAULT 'None',
+        home_location TEXT NOT NULL DEFAULT '',
         department TEXT NOT NULL,
         family_unit_id TEXT,
         created_at TEXT NOT NULL,
@@ -278,6 +284,24 @@ async function _runInit(): Promise<void> {
   } else {
     const db = getLocalDb();
     db.exec(createTablesSql);
+  }
+
+  // Idempotent schema migrations for existing Turso/SQLite databases
+  const columnMigrations = [
+    "ALTER TABLE members ADD COLUMN room_number TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE members ADD COLUMN is_cop_minister_child TEXT NOT NULL DEFAULT 'No'",
+    "ALTER TABLE members ADD COLUMN officership_status TEXT NOT NULL DEFAULT 'None'",
+  ];
+  for (const migrationSql of columnMigrations) {
+    try {
+      if (isUsingTurso()) {
+        await executeTurso(migrationSql);
+      } else {
+        getLocalDb().exec(migrationSql);
+      }
+    } catch {
+      // Column already exists
+    }
   }
 
   _schemaInitialized = true;

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Clock, Users, MessageSquare, CheckCircle2, Building2 } from 'lucide-react';
-import { SUGGESTED_HOSTELS } from '@/lib/types';
+import { HOSTEL_GROUPS } from '@/lib/types';
 import { CINEMA_EASE } from './motion/MotionPrimitives';
 
 interface CellInfo {
@@ -15,55 +15,55 @@ interface CellInfo {
   description: string;
 }
 
-const CELL_MAPPING: Record<string, CellInfo> = {
-  'KT Hall': {
-    unitName: 'KT Hall Family Unit',
-    coordinator: 'PENSA Secretariat & KT Hall Shepherds',
-    meetingTime: 'Sundays • 4:30 PM',
-    meetingVenue: 'KT Hall Common Room / Quadrangle',
-    description:
-      'Active residential fellowship covering all blocks in KT Hall — academic accountability, prayer walks, and close pastoral care.',
-  },
-  'Chamber of Mines Hall': {
-    unitName: 'Chamber & Gold Refinery Cell',
-    coordinator: 'PENSA Secretariat & Chamber Shepherds',
-    meetingTime: 'Sundays • 5:00 PM',
-    meetingVenue: 'Chamber Forecourt / Study Lounge',
-    description:
-      'Serving engineering and science students residing in Chamber of Mines Hall with interactive Bible study, tutorial circles, and prayer.',
-  },
-  'Gold Refinery Hall': {
-    unitName: 'Chamber & Gold Refinery Cell',
-    coordinator: 'PENSA Secretariat & Gold Refinery Shepherds',
-    meetingTime: 'Sundays • 5:00 PM',
-    meetingVenue: 'Chamber Forecourt / Study Lounge',
-    description:
-      'Serving students residing in Gold Refinery Hall with Sunday afternoon fellowship, welfare check-ins, and mutual encouragement.',
-  },
-  'University Hall': {
-    unitName: 'Chamber & Gold Refinery Cell',
-    coordinator: 'PENSA Secretariat & University Hall Shepherds',
-    meetingTime: 'Sundays • 5:00 PM',
-    meetingVenue: 'Chamber Forecourt / Study Lounge',
-    description:
-      'On-campus hall coverage ensuring residents of University Hall remain connected spiritually and academically.',
-  },
+const KT_HALL_CELL: CellInfo = {
+  unitName: 'KT Hall Family Unit',
+  coordinator: 'PENSA Secretariat & KT Hall Shepherds',
+  meetingTime: 'Sundays • 4:30 PM',
+  meetingVenue: 'KT Hall Common Room / Quadrangle',
+  description:
+    'Active residential fellowship covering all blocks in KT Hall — academic accountability, prayer walks, and close pastoral care.',
 };
 
-const DEFAULT_OFF_CAMPUS: CellInfo = {
-  unitName: 'Tarkwa Banso & Off-Campus Cell',
+const CHAMBER_GOLD_CELL: CellInfo = {
+  unitName: 'Chamber & Gold Refinery Cell',
+  coordinator: 'PENSA Secretariat & Chamber / Gold Shepherds',
+  meetingTime: 'Sundays • 5:00 PM',
+  meetingVenue: 'Chamber Forecourt / Study Lounge',
+  description:
+    'Serving engineering and science students residing in Chamber of Mines Hall, Gold Refinery Hall, and University Hall with interactive Bible study and prayer.',
+};
+
+const OFF_CAMPUS_CELL: CellInfo = {
+  unitName: 'Tarkwa Off-Campus Family Unit',
   coordinator: 'PENSA Secretariat & Off-Campus Shepherds',
   meetingTime: 'Sundays • 4:00 PM',
-  meetingVenue: 'Grace Hostel Lounge • Tarkwa Banso',
+  meetingVenue: 'Designated Zone Hostel Lounge • Tarkwa',
   description:
-    'Dedicated off-campus pastoral cell covering Grace, Executive, Jerusalem, Railway Quarters, New Town, and Aboso residences.',
+    'Dedicated off-campus pastoral cells covering Agric Hill, Brahabebome, Tamso, Teberebe, Akyempim, Camp City, Tarkwa Banso, Cyanide, and surrounding hostels.',
 };
 
-const QUICK_HALLS = ['KT Hall', 'Chamber of Mines Hall', 'Gold Refinery Hall', 'Grace Hostel'];
+function resolveCell(hostel: string): CellInfo {
+  if (hostel.includes('KT Hall')) return KT_HALL_CELL;
+  if (
+    hostel.includes('Chamber of Mines') ||
+    hostel.includes('Gold Refinery') ||
+    hostel.includes('University Hall')
+  ) {
+    return CHAMBER_GOLD_CELL;
+  }
+  return OFF_CAMPUS_CELL;
+}
+
+const QUICK_HALLS = [
+  'KT Hall (Main Campus)',
+  'Chamber of Mines Hall (Main Campus)',
+  'Gold Refinery Hall (Akoon)',
+  'Grace Star Hostel (Camp City)',
+];
 
 export default function HostelCellFinder() {
-  const [selectedHostel, setSelectedHostel] = useState('KT Hall');
-  const cell = CELL_MAPPING[selectedHostel] || DEFAULT_OFF_CAMPUS;
+  const [selectedHostel, setSelectedHostel] = useState('KT Hall (Main Campus)');
+  const cell = resolveCell(selectedHostel);
 
   return (
     <div className="bg-white rounded-3xl border border-[#00205B]/15 shadow-2xl shadow-[#04112B]/10 overflow-hidden max-w-4xl mx-auto">
@@ -79,11 +79,11 @@ export default function HostelCellFinder() {
               Find Your Assigned Family Unit
             </h2>
             <p className="text-xs sm:text-sm text-white/75 mt-1 max-w-lg">
-              Choose your campus hall or off-campus hostel to inspect your Sunday cell venue and oversight team.
+              Choose your UMaT hall or off-campus Tarkwa hostel to view your Sunday cell schedule and oversight team.
             </p>
           </div>
 
-          <div className="w-full md:w-72">
+          <div className="w-full md:w-80">
             <label className="block text-[11px] uppercase tracking-wider font-bold text-white/75 mb-1.5">
               Hall or Hostel
             </label>
@@ -92,10 +92,14 @@ export default function HostelCellFinder() {
               onChange={(e) => setSelectedHostel(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-white/20 bg-[#04112B] text-sm text-white font-semibold outline-none focus:border-[#FACC15] focus:ring-2 focus:ring-[#FACC15]/30"
             >
-              {SUGGESTED_HOSTELS.map((h) => (
-                <option key={h} value={h}>
-                  {h}
-                </option>
+              {HOSTEL_GROUPS.map((group) => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.options.map((h) => (
+                    <option key={h} value={h}>
+                      {h}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>
@@ -106,6 +110,7 @@ export default function HostelCellFinder() {
           <span className="text-[11px] text-white/55 font-semibold shrink-0">Quick pick:</span>
           {QUICK_HALLS.map((hall) => {
             const active = selectedHostel === hall;
+            const shortLabel = hall.replace(' (Main Campus)', '').replace(' (Akoon)', '').replace(' (Camp City)', '');
             return (
               <button
                 key={hall}
@@ -122,7 +127,7 @@ export default function HostelCellFinder() {
                     className="absolute inset-0 rounded-xl bg-[#FACC15] shadow-md"
                   />
                 )}
-                <span className="relative z-10">{hall}</span>
+                <span className="relative z-10">{shortLabel}</span>
               </button>
             );
           })}

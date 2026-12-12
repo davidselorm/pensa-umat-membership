@@ -22,9 +22,9 @@ export async function GET(req: Request) {
 
     let sql = `
       SELECT 
-        m.full_name, m.phone, m.email, m.dob, m.programme,
-        m.year_level, m.hostel, m.membership_status, m.home_location,
-        m.department, COALESCE(f.name, 'Unassigned') AS family_unit,
+        m.full_name, m.phone, m.hostel, m.room_number, m.programme,
+        m.year_level, m.dob, m.is_cop_minister_child, m.membership_status,
+        m.officership_status, m.department, COALESCE(f.name, 'Unassigned') AS family_unit,
         m.created_at
       FROM members m
       LEFT JOIN family_units f ON m.family_unit_id = f.id
@@ -85,15 +85,16 @@ export async function GET(req: Request) {
 
     const headers = [
       'Full Name',
-      'Phone Number',
-      'Email Address',
-      'Date of Birth',
-      'Programme of Study',
-      'Year Level',
-      'Hostel / Residence',
+      'Contact',
+      'Hall / Hostel Name',
+      'Room Number / Label',
+      'Programme',
+      'Level / Year',
+      'Date of Birth (DD/MM)',
+      'CoP Minister Child',
       'Membership Status',
-      'Home Location',
-      'Church Department',
+      'Officership Status',
+      'PENSA Department / Committee',
       'Family Unit',
       'Registered Date',
     ];
@@ -101,13 +102,14 @@ export async function GET(req: Request) {
     const rows = members.map((m: any) => [
       escapeCsv(m.full_name),
       escapeCsv(m.phone),
-      escapeCsv(m.email),
-      escapeCsv(m.dob),
+      escapeCsv(m.hostel),
+      escapeCsv(m.room_number || ''),
       escapeCsv(m.programme),
       escapeCsv(m.year_level),
-      escapeCsv(m.hostel),
+      escapeCsv(m.dob),
+      escapeCsv(m.is_cop_minister_child || 'No'),
       escapeCsv(m.membership_status),
-      escapeCsv(m.home_location),
+      escapeCsv(m.officership_status || 'None'),
       escapeCsv(m.department),
       escapeCsv(m.family_unit),
       escapeCsv(new Date(m.created_at).toLocaleDateString()),

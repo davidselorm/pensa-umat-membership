@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   CheckCircle2,
   AlertCircle,
@@ -10,120 +10,229 @@ import {
   User,
   GraduationCap,
   Church,
-  ArrowRight
+  ArrowRight,
+  Building2,
 } from 'lucide-react';
-import { CINEMA_EASE, TiltSpotlightCard } from './motion/MotionPrimitives';
 import {
   YEAR_LEVELS,
   MEMBERSHIP_STATUSES,
+  OFFICERSHIP_OPTIONS,
   CHURCH_DEPARTMENTS,
-  SUGGESTED_HOSTELS,
-  SUGGESTED_PROGRAMMES,
+  PROGRAMME_GROUPS,
+  HOSTEL_GROUPS,
   YearLevel,
   MembershipStatus,
-  ChurchDepartment
+  ChurchDepartment,
 } from '@/lib/types';
+import { CINEMA_EASE, TiltSpotlightCard } from './motion/MotionPrimitives';
 
-interface FormData {
+interface FormState {
   full_name: string;
   phone: string;
-  email: string;
-  dob: string;
-  programme: string;
+  dobDay: string;
+  dobMonth: string;
+  hostelSelection: string;
+  customHostelLocation: string;
+  room_number: string;
+  programmeSelection: string;
+  customProgramme: string;
   year_level: YearLevel | '';
-  hostel: string;
+  is_cop_minister_child: 'Yes' | 'No' | '';
   membership_status: MembershipStatus | '';
-  home_location: string;
+  officershipSelection: (typeof OFFICERSHIP_OPTIONS)[number];
+  customOfficership: string;
   department: ChurchDepartment | '';
 }
 
-const initialForm: FormData = {
+interface SubmittedRecord {
+  id: string;
+  full_name: string;
+  phone: string;
+  hostel: string;
+  room_number: string;
+  programme: string;
+  year_level: string;
+  dob: string;
+  is_cop_minister_child: string;
+  membership_status: string;
+  officership_status: string;
+  department: string;
+}
+
+const initialForm: FormState = {
   full_name: '',
   phone: '',
-  email: '',
-  dob: '',
-  programme: '',
+  dobDay: '',
+  dobMonth: '',
+  hostelSelection: '',
+  customHostelLocation: '',
+  room_number: '',
+  programmeSelection: '',
+  customProgramme: '',
   year_level: '',
-  hostel: '',
+  is_cop_minister_child: '',
   membership_status: 'Pentecost Member',
-  home_location: '',
-  department: 'None / General Member',
+  officershipSelection: 'None',
+  customOfficership: '',
+  department: '',
 };
 
-const QUICK_HOSTELS = ['KT Hall', 'Chamber of Mines Hall', 'Gold Refinery Hall', 'Grace Hostel'];
+const QUICK_HALLS = [
+  'KT Hall (Main Campus)',
+  'Chamber of Mines Hall (Main Campus)',
+  'Gold Refinery Hall (Akoon)',
+  'Neither a Hall nor a Hostel (Describe Location)',
+];
+
+const MONTHS = [
+  { value: '01', label: '01 — January', maxDays: 31 },
+  { value: '02', label: '02 — February', maxDays: 29 },
+  { value: '03', label: '03 — March', maxDays: 31 },
+  { value: '04', label: '04 — April', maxDays: 30 },
+  { value: '05', label: '05 — May', maxDays: 31 },
+  { value: '06', label: '06 — June', maxDays: 30 },
+  { value: '07', label: '07 — July', maxDays: 31 },
+  { value: '08', label: '08 — August', maxDays: 31 },
+  { value: '09', label: '09 — September', maxDays: 30 },
+  { value: '10', label: '10 — October', maxDays: 31 },
+  { value: '11', label: '11 — November', maxDays: 30 },
+  { value: '12', label: '12 — December', maxDays: 31 },
+];
+
+const NEEDS_CUSTOM_HOSTEL = new Set([
+  'Other Hostel (Specify Name & Location)',
+  'Neither a Hall nor a Hostel (Describe Location)',
+]);
 
 export default function RegistrationForm() {
-  const [form, setForm] = useState<FormData>(initialForm);
-  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
+  const [form, setForm] = useState<FormState>(initialForm);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submittedData, setSubmittedData] = useState<{ form: FormData; id: string } | null>(null);
+  const [submittedData, setSubmittedData] = useState<SubmittedRecord | null>(null);
+
+  const isCustomHostel = NEEDS_CUSTOM_HOSTEL.has(form.hostelSelection);
+  const isPrivateResidence = form.hostelSelection === 'Neither a Hall nor a Hostel (Describe Location)';
+  const isCustomProgramme = form.programmeSelection === 'Other Programme (Specify)';
+  const isCustomOfficer = form.officershipSelection === 'Other';
+
+  const maxDaysInSelectedMonth = useMemo(() => {
+    const found = MONTHS.find((m) => m.value === form.dobMonth);
+    return found ? found.maxDays : 31;
+  }, [form.dobMonth]);
+
+  const resolvedHostel = useMemo(() => {
+    if (!form.hostelSelection) return '';
+    if (isPrivateResidence) {
+      return form.customHostelLocation.trim()
+        ? `Private Residence (Non-Hostel): ${form.customHostelLocation.trim()}`
+        : '';
+    }
+    if (form.hostelSelection === 'Other Hostel (Specify Name & Location)') {
+      return form.customHostelLocation.trim();
+    }
+    return form.hostelSelection;
+  }, [form.hostelSelection, form.customHostelLocation, isPrivateResidence]);
+
+  const resolvedProgramme = useMemo(() => {
+    if (!form.programmeSelection) return '';
+    if (isCustomProgramme) return form.customProgramme.trim();
+    return form.programmeSelection;
+  }, [form.programmeSelection, form.customProgramme, isCustomProgramme]);
+
+  const resolvedOfficership = useMemo(() => {
+    if (isCustomOfficer) return form.customOfficership.trim();
+    return form.officershipSelection;
+  }, [form.officershipSelection, form.customOfficership, isCustomOfficer]);
+
+  const resolvedDob = form.dobDay && form.dobMonth ? `${form.dobDay}/${form.dobMonth}` : '';
 
   const completedCount = useMemo(() => {
-    const fields: Array<keyof FormData> = [
-      'full_name',
-      'phone',
-      'email',
-      'dob',
-      'home_location',
-      'programme',
-      'year_level',
-      'hostel',
-      'membership_status',
-      'department',
+    const checks = [
+      form.full_name.trim().length > 0,
+      form.phone.trim().length > 0,
+      resolvedHostel.length > 0,
+      form.room_number.trim().length > 0,
+      resolvedProgramme.length > 0,
+      form.year_level.length > 0,
+      resolvedDob.length > 0,
+      form.is_cop_minister_child.length > 0,
+      form.membership_status.length > 0,
+      resolvedOfficership.length > 0,
+      form.department.length > 0,
     ];
-    return fields.filter((k) => String(form[k] || '').trim().length > 0).length;
-  }, [form]);
+    return checks.filter(Boolean).length;
+  }, [
+    form.full_name,
+    form.phone,
+    resolvedHostel,
+    form.room_number,
+    resolvedProgramme,
+    form.year_level,
+    resolvedDob,
+    form.is_cop_minister_child,
+    form.membership_status,
+    resolvedOfficership,
+    form.department,
+  ]);
 
-  const progressPercent = Math.round((completedCount / 10) * 100);
+  const progressPercent = Math.round((completedCount / 11) * 100);
 
   const validate = (): boolean => {
-    const newErrors: Partial<Record<keyof FormData, string>> = {};
+    const newErrors: Record<string, string> = {};
 
     if (!form.full_name.trim()) {
       newErrors.full_name = 'Full name is required';
     } else if (form.full_name.trim().split(/\s+/).length < 2) {
-      newErrors.full_name = 'Please provide both your first name and surname';
+      newErrors.full_name = 'Please enter both your first name and surname';
     }
 
     if (!form.phone.trim()) {
-      newErrors.phone = 'Phone number is required for follow-up';
+      newErrors.phone = 'Contact number is required';
     } else if (!/^[+0-9\s-]{9,15}$/.test(form.phone.trim())) {
       newErrors.phone = 'Enter a valid phone number (e.g. 0244123456)';
     }
 
-    if (!form.email.trim()) {
-      newErrors.email = 'Email address is required';
-    } else if (!/\S+@\S+\.\S+/.test(form.email)) {
-      newErrors.email = 'Enter a valid email address';
+    if (!form.dobDay || !form.dobMonth) {
+      newErrors.dob = 'Select both day and month of birth (DD/MM)';
     }
 
-    if (!form.dob) {
-      newErrors.dob = 'Date of birth is required';
+    if (!form.hostelSelection) {
+      newErrors.hostel = 'Select your hall, hostel, or residence option';
+    } else if (isCustomHostel && !form.customHostelLocation.trim()) {
+      newErrors.customHostelLocation = isPrivateResidence
+        ? 'Please describe where you stay (area / landmark)'
+        : 'Please specify your hostel name and area';
     }
 
-    if (!form.programme.trim()) {
-      newErrors.programme = 'Select or enter your programme of study';
+    if (!form.room_number.trim()) {
+      newErrors.room_number = 'Enter your room number/label (or N/A if private residence)';
+    }
+
+    if (!form.programmeSelection) {
+      newErrors.programme = 'Select your programme of study';
+    } else if (isCustomProgramme && !form.customProgramme.trim()) {
+      newErrors.customProgramme = 'Please specify your programme';
     }
 
     if (!form.year_level) {
-      newErrors.year_level = 'Select your year level';
+      newErrors.year_level = 'Select your current level/year';
     }
 
-    if (!form.hostel.trim()) {
-      newErrors.hostel = 'Specify your campus hall or hostel';
-    }
-
-    if (!form.home_location.trim()) {
-      newErrors.home_location = 'Enter your hometown or vacation location';
+    if (!form.is_cop_minister_child) {
+      newErrors.is_cop_minister_child = "Please indicate whether you are a CoP Minister's child";
     }
 
     if (!form.membership_status) {
-      newErrors.membership_status = 'Select your membership status';
+      newErrors.membership_status = 'Select Pentecost Member or Associate';
+    }
+
+    if (isCustomOfficer && !form.customOfficership.trim()) {
+      newErrors.officership = 'Please specify your officership status';
     }
 
     if (!form.department) {
-      newErrors.department = 'Select your church department or General Member';
+      newErrors.department = 'Select your PENSA department, committee, or wing';
     }
 
     setErrors(newErrors);
@@ -141,11 +250,25 @@ export default function RegistrationForm() {
 
     setSubmitting(true);
 
+    const payload = {
+      full_name: form.full_name.trim(),
+      phone: form.phone.trim(),
+      hostel: resolvedHostel,
+      room_number: form.room_number.trim(),
+      programme: resolvedProgramme,
+      year_level: form.year_level,
+      dob: resolvedDob,
+      is_cop_minister_child: form.is_cop_minister_child,
+      membership_status: form.membership_status,
+      officership_status: resolvedOfficership,
+      department: form.department,
+    };
+
     try {
       const res = await fetch('/api/members', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -155,8 +278,8 @@ export default function RegistrationForm() {
       }
 
       setSubmittedData({
-        form: { ...form },
         id: data.memberId || 'REC-' + Date.now().toString().slice(-6),
+        ...payload,
       });
       setForm(initialForm);
       setErrors({});
@@ -209,7 +332,7 @@ export default function RegistrationForm() {
               </div>
 
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Welcome, <strong className="text-[#00205B]">{submittedData.form.full_name}</strong>. Your record has been securely filed with the PENSA UMaT Secretariat for Family Unit and ministry coordination.
+                Welcome, <strong className="text-[#00205B]">{submittedData.full_name}</strong>. Your record has been securely filed with the PENSA UMaT Secretariat.
               </p>
 
               <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFD] p-5 text-xs">
@@ -218,49 +341,67 @@ export default function RegistrationForm() {
                     <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
                       Full Name
                     </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.form.full_name}</span>
+                    <span className="font-bold text-[#00205B]">{submittedData.full_name}</span>
                   </div>
                   <div>
                     <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Phone / WhatsApp
+                      Contact
                     </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.form.phone}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Programme
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.form.programme}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Year Level
-                    </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.form.year_level}</span>
+                    <span className="font-bold text-[#00205B]">{submittedData.phone}</span>
                   </div>
                   <div>
                     <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
                       Hall / Hostel
                     </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.form.hostel}</span>
+                    <span className="font-bold text-[#00205B]">{submittedData.hostel}</span>
                   </div>
                   <div>
                     <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Status
+                      Room Number / Label
                     </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.form.membership_status}</span>
+                    <span className="font-bold text-[#00205B]">{submittedData.room_number}</span>
                   </div>
                   <div>
                     <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Department
+                      Programme
                     </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.form.department}</span>
+                    <span className="font-bold text-[#00205B]">{submittedData.programme}</span>
                   </div>
                   <div>
                     <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
-                      Vacation Hometown
+                      Level / Year
                     </span>
-                    <span className="font-bold text-[#00205B]">{submittedData.form.home_location}</span>
+                    <span className="font-bold text-[#00205B]">{submittedData.year_level}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      Date of Birth (DD/MM)
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.dob}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      CoP Minister&apos;s Child
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.is_cop_minister_child}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      Membership Status
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.membership_status}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      Officership Status
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.officership_status}</span>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider block">
+                      PENSA Department / Committee / Wing
+                    </span>
+                    <span className="font-bold text-[#00205B]">{submittedData.department}</span>
                   </div>
                 </div>
               </div>
@@ -302,7 +443,7 @@ export default function RegistrationForm() {
         <div className="flex items-center justify-between text-xs mb-2">
           <span className="font-bold text-[#00205B]">Census Completion</span>
           <span className="font-extrabold text-[#0038A8] tabular-nums">
-            {completedCount} of 10 fields ({progressPercent}%)
+            {completedCount} of 11 fields ({progressPercent}%)
           </span>
         </div>
         <div className="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
@@ -325,7 +466,7 @@ export default function RegistrationForm() {
           </div>
         )}
 
-        {/* Section 1: Personal Profile */}
+        {/* Section 01: Personal & Contact */}
         <div className="space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
@@ -334,10 +475,10 @@ export default function RegistrationForm() {
               </span>
               <h3 className="text-sm font-extrabold text-[#00205B] tracking-tight flex items-center gap-1.5">
                 <User className="w-4 h-4 text-[#0038A8]" />
-                <span>Personal Profile</span>
+                <span>Personal &amp; Contact</span>
               </h3>
             </div>
-            <span className="text-[#DC2626] text-[11px] font-bold">* All fields required</span>
+            <span className="text-[#DC2626] text-[11px] font-bold">* Required</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -360,12 +501,12 @@ export default function RegistrationForm() {
 
             <div>
               <label className="block text-xs font-bold text-[#00205B] mb-1.5">
-                Phone Number (WhatsApp) <span className="text-[#DC2626]">*</span>
+                Contact (Phone / WhatsApp) <span className="text-[#DC2626]">*</span>
               </label>
               <input
                 type="tel"
                 autoComplete="tel"
-                placeholder="024 123 4567"
+                placeholder="e.g. 024 123 4567"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 className={inputClass(errors.phone)}
@@ -377,55 +518,55 @@ export default function RegistrationForm() {
 
             <div>
               <label className="block text-xs font-bold text-[#00205B] mb-1.5">
-                Email Address <span className="text-[#DC2626]">*</span>
+                Date of Birth (DD/MM) <span className="text-[#DC2626]">*</span>
               </label>
-              <input
-                type="email"
-                autoComplete="email"
-                placeholder="kboateng@st.umat.edu.gh"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className={inputClass(errors.email)}
-              />
-              {errors.email && (
-                <p className="text-[11px] text-[#DC2626] font-medium mt-1">{errors.email}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#00205B] mb-1.5">
-                Date of Birth <span className="text-[#DC2626]">*</span>
-              </label>
-              <input
-                type="date"
-                value={form.dob}
-                onChange={(e) => setForm({ ...form, dob: e.target.value })}
-                className={inputClass(errors.dob)}
-              />
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  aria-label="Day of birth"
+                  value={form.dobDay}
+                  onChange={(e) => setForm({ ...form, dobDay: e.target.value })}
+                  className={inputClass(errors.dob)}
+                >
+                  <option value="">Day (DD)</option>
+                  {Array.from({ length: maxDaysInSelectedMonth }, (_, i) => {
+                    const d = String(i + 1).padStart(2, '0');
+                    return (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    );
+                  })}
+                </select>
+                <select
+                  aria-label="Month of birth"
+                  value={form.dobMonth}
+                  onChange={(e) => {
+                    const nextMonth = e.target.value;
+                    const maxD = MONTHS.find((m) => m.value === nextMonth)?.maxDays ?? 31;
+                    const safeDay =
+                      form.dobDay && Number(form.dobDay) > maxD
+                        ? String(maxD).padStart(2, '0')
+                        : form.dobDay;
+                    setForm({ ...form, dobMonth: nextMonth, dobDay: safeDay });
+                  }}
+                  className={inputClass(errors.dob)}
+                >
+                  <option value="">Month (MM)</option>
+                  {MONTHS.map((m) => (
+                    <option key={m.value} value={m.value}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
               {errors.dob && (
                 <p className="text-[11px] text-[#DC2626] font-medium mt-1">{errors.dob}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#00205B] mb-1.5">
-                Vacation Hometown / City <span className="text-[#DC2626]">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Kumasi, Ashanti Region"
-                value={form.home_location}
-                onChange={(e) => setForm({ ...form, home_location: e.target.value })}
-                className={inputClass(errors.home_location)}
-              />
-              {errors.home_location && (
-                <p className="text-[11px] text-[#DC2626] font-medium mt-1">{errors.home_location}</p>
               )}
             </div>
           </div>
         </div>
 
-        {/* Section 2: Academic & Residence */}
+        {/* Section 02: Residence & Academic Details */}
         <div className="space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
             <span className="w-7 h-7 rounded-lg bg-[#00205B] text-[#FACC15] text-xs font-black flex items-center justify-center">
@@ -433,38 +574,211 @@ export default function RegistrationForm() {
             </span>
             <h3 className="text-sm font-extrabold text-[#00205B] tracking-tight flex items-center gap-1.5">
               <GraduationCap className="w-4 h-4 text-[#0038A8]" />
-              <span>Academic &amp; Residence</span>
+              <span>Accommodation &amp; Academic Profile</span>
             </h3>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Hall / Hostel Selector */}
             <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-[#00205B] mb-1.5">
-                Programme of Study <span className="text-[#DC2626]">*</span>
+                Hall / Hostel Name <span className="text-[#DC2626]">*</span>
+                <span className="block text-[11px] font-normal text-slate-500 mt-0.5">
+                  Select your UMaT hall or Tarkwa hostel — or choose &ldquo;Neither a Hall nor a Hostel&rdquo; to describe your location.
+                </span>
               </label>
-              <input
-                list="programmes-list"
-                type="text"
-                placeholder="Select or type your UMaT programme"
-                value={form.programme}
-                onChange={(e) => setForm({ ...form, programme: e.target.value })}
-                className={inputClass(errors.programme)}
-              />
-              <datalist id="programmes-list">
-                {SUGGESTED_PROGRAMMES.map((prog) => (
-                  <option key={prog} value={prog} />
+
+              {/* Quick Tap Top Halls */}
+              <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+                {QUICK_HALLS.map((hall) => {
+                  const selected = form.hostelSelection === hall;
+                  const shortLabel =
+                    hall === 'Neither a Hall nor a Hostel (Describe Location)'
+                      ? 'Neither Hall / Hostel'
+                      : hall.replace(' (Main Campus)', '').replace(' (Akoon)', '');
+                  return (
+                    <button
+                      key={hall}
+                      type="button"
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          hostelSelection: hall,
+                          customHostelLocation: NEEDS_CUSTOM_HOSTEL.has(hall)
+                            ? form.customHostelLocation
+                            : '',
+                        })
+                      }
+                      className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all inline-flex items-center gap-1 ${
+                        selected
+                          ? 'bg-[#00205B] text-[#FACC15] border-[#00205B] shadow-sm'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-[#EEF4FF]/70 hover:border-[#0038A8]/30'
+                      }`}
+                    >
+                      <Building2 className="w-3 h-3" />
+                      <span>{shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <select
+                value={form.hostelSelection}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    hostelSelection: e.target.value,
+                    customHostelLocation: NEEDS_CUSTOM_HOSTEL.has(e.target.value)
+                      ? form.customHostelLocation
+                      : '',
+                  })
+                }
+                className={inputClass(errors.hostel)}
+              >
+                <option value="">-- Choose Your Hall or Hostel --</option>
+                {HOSTEL_GROUPS.map((group) => (
+                  <optgroup key={group.label} label={group.label}>
+                    {group.options.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
-              </datalist>
-              {errors.programme && (
-                <p className="text-[11px] text-[#DC2626] font-medium mt-1">{errors.programme}</p>
+              </select>
+              {errors.hostel && (
+                <p className="text-[11px] text-[#DC2626] font-medium mt-1">{errors.hostel}</p>
+              )}
+
+              {/* Conditional Location / Custom Hostel Input */}
+              <AnimatePresence>
+                {isCustomHostel && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="mt-3 p-4 rounded-2xl bg-[#EEF4FF]/60 border border-[#0038A8]/20">
+                      <label className="block text-xs font-bold text-[#00205B] mb-1.5">
+                        {isPrivateResidence
+                          ? 'Describe Your Residential Location (Neither a Hall nor a Hostel)'
+                          : 'Specify Hostel Name & Area in Tarkwa'}{' '}
+                        <span className="text-[#DC2626]">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        placeholder={
+                          isPrivateResidence
+                            ? 'e.g. Private apartment at Cyanide, near Bankyim Junction'
+                            : 'e.g. Peace Hostel, Tamso behind Shell Filling Station'
+                        }
+                        value={form.customHostelLocation}
+                        onChange={(e) =>
+                          setForm({ ...form, customHostelLocation: e.target.value })
+                        }
+                        className={inputClass(errors.customHostelLocation)}
+                      />
+                      {errors.customHostelLocation && (
+                        <p className="text-[11px] text-[#DC2626] font-medium mt-1">
+                          {errors.customHostelLocation}
+                        </p>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Room Number / Room Label */}
+            <div className="sm:col-span-2">
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-bold text-[#00205B]">
+                  Room Number / Room Label <span className="text-[#DC2626]">*</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, room_number: 'N/A (Private Residence)' })}
+                  className="text-[11px] font-bold text-[#0038A8] hover:underline"
+                >
+                  Tap if N/A
+                </button>
+              </div>
+              <input
+                type="text"
+                placeholder="e.g. Room 204, Block B-12, or N/A"
+                value={form.room_number}
+                onChange={(e) => setForm({ ...form, room_number: e.target.value })}
+                className={inputClass(errors.room_number)}
+              />
+              {errors.room_number && (
+                <p className="text-[11px] text-[#DC2626] font-medium mt-1">{errors.room_number}</p>
               )}
             </div>
 
+            {/* UMaT Programme Selector (Grouped by all 6 Faculties) */}
             <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-[#00205B] mb-1.5">
-                Current Year Level <span className="text-[#DC2626]">*</span>
+                Program (e.g. BSc Geomatic Engineering) <span className="text-[#DC2626]">*</span>
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <select
+                value={form.programmeSelection}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    programmeSelection: e.target.value,
+                    customProgramme:
+                      e.target.value === 'Other Programme (Specify)' ? form.customProgramme : '',
+                  })
+                }
+                className={inputClass(errors.programme)}
+              >
+                <option value="">-- Select Your UMaT Programme --</option>
+                {PROGRAMME_GROUPS.map((faculty) => (
+                  <optgroup key={faculty.label} label={faculty.label}>
+                    {faculty.options.map((prog) => (
+                      <option key={prog} value={prog}>
+                        {prog}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+              {errors.programme && (
+                <p className="text-[11px] text-[#DC2626] font-medium mt-1">{errors.programme}</p>
+              )}
+
+              <AnimatePresence>
+                {isCustomProgramme && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="overflow-hidden mt-3"
+                  >
+                    <input
+                      type="text"
+                      placeholder="Enter your full programme title"
+                      value={form.customProgramme}
+                      onChange={(e) => setForm({ ...form, customProgramme: e.target.value })}
+                      className={inputClass(errors.customProgramme)}
+                    />
+                    {errors.customProgramme && (
+                      <p className="text-[11px] text-[#DC2626] font-medium mt-1">
+                        {errors.customProgramme}
+                      </p>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Level / Year */}
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-[#00205B] mb-1.5">
+                Level / Year (e.g. Year Three) <span className="text-[#DC2626]">*</span>
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {YEAR_LEVELS.map((lvl) => {
                   const selected = form.year_level === lvl;
                   return (
@@ -472,7 +786,7 @@ export default function RegistrationForm() {
                       key={lvl}
                       type="button"
                       onClick={() => setForm({ ...form, year_level: lvl })}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${
+                      className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all active:scale-[0.98] ${
                         selected
                           ? 'bg-[#00205B] text-[#FACC15] border-[#00205B] shadow-sm'
                           : 'bg-white text-slate-700 border-slate-200 hover:border-[#0038A8]/40 hover:bg-[#EEF4FF]/50'
@@ -487,121 +801,189 @@ export default function RegistrationForm() {
                 <p className="text-[11px] text-[#DC2626] font-medium mt-1">{errors.year_level}</p>
               )}
             </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-[#00205B] mb-1.5">
-                Hall of Residence / Hostel <span className="text-[#DC2626]">*</span>
-              </label>
-              <input
-                list="hostels-list"
-                type="text"
-                placeholder="e.g. KT Hall, Chamber of Mines Hall, Grace Hostel"
-                value={form.hostel}
-                onChange={(e) => setForm({ ...form, hostel: e.target.value })}
-                className={inputClass(errors.hostel)}
-              />
-              <datalist id="hostels-list">
-                {SUGGESTED_HOSTELS.map((h) => (
-                  <option key={h} value={h} />
-                ))}
-              </datalist>
-              <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] text-slate-400 font-medium mr-1">Quick tap:</span>
-                {QUICK_HOSTELS.map((h) => (
-                  <button
-                    key={h}
-                    type="button"
-                    onClick={() => setForm({ ...form, hostel: h })}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
-                      form.hostel === h
-                        ? 'bg-[#EEF4FF] text-[#00205B] border-[#0038A8]/40 font-bold'
-                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    {h}
-                  </button>
-                ))}
-              </div>
-              {errors.hostel && (
-                <p className="text-[11px] text-[#DC2626] font-medium mt-1">{errors.hostel}</p>
-              )}
-            </div>
           </div>
         </div>
 
-        {/* Section 3: Fellowship & Ministry */}
-        <div className="space-y-4">
+        {/* Section 03: PENSA Membership, Officership & Departments */}
+        <div className="space-y-5">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
             <span className="w-7 h-7 rounded-lg bg-[#00205B] text-[#FACC15] text-xs font-black flex items-center justify-center">
               03
             </span>
             <h3 className="text-sm font-extrabold text-[#00205B] tracking-tight flex items-center gap-1.5">
               <Church className="w-4 h-4 text-[#DC2626]" />
-              <span>Fellowship &amp; Ministry</span>
+              <span>Fellowship, Officership &amp; Departments</span>
             </h3>
           </div>
 
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-[#00205B] mb-2">
-                Membership Status <span className="text-[#DC2626]">*</span>
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {MEMBERSHIP_STATUSES.map((status) => {
-                  const active = form.membership_status === status;
-                  return (
-                    <button
-                      key={status}
-                      type="button"
-                      onClick={() => setForm({ ...form, membership_status: status })}
-                      className={`p-4 rounded-2xl border text-left transition-all ${
-                        active
-                          ? 'bg-[#EEF4FF] border-[#0038A8] ring-1 ring-[#0038A8]'
-                          : 'bg-white border-slate-200 hover:border-slate-300'
+          {/* CoP Minister's Child */}
+          <div>
+            <label className="block text-xs font-bold text-[#00205B] mb-2">
+              Are you a CoP Minister&apos;s child? <span className="text-[#DC2626]">*</span>
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              {(['Yes', 'No'] as const).map((option) => {
+                const active = form.is_cop_minister_child === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setForm({ ...form, is_cop_minister_child: option })}
+                    className={`py-3 px-4 rounded-2xl border text-left transition-all flex items-center justify-between active:scale-[0.98] ${
+                      active
+                        ? 'bg-[#EEF4FF] border-[#0038A8] ring-1 ring-[#0038A8]'
+                        : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <span className="text-xs sm:text-sm font-extrabold text-[#00205B]">
+                      {option === 'Yes' ? 'Yes, I am' : 'No'}
+                    </span>
+                    <span
+                      className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                        active ? 'border-[#0038A8] bg-[#0038A8]' : 'border-slate-300'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs sm:text-sm font-extrabold text-[#00205B]">
-                          {status}
-                        </span>
-                        <span
-                          className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                            active ? 'border-[#0038A8] bg-[#0038A8]' : 'border-slate-300'
-                          }`}
-                        >
-                          {active && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-500 mt-1">
-                        {status === 'Pentecost Member'
-                          ? 'Member of The Church of Pentecost'
-                          : 'Belong to another church denomination & fellowship with PENSA'}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
+                      {active && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {errors.is_cop_minister_child && (
+              <p className="text-[11px] text-[#DC2626] font-medium mt-1">
+                {errors.is_cop_minister_child}
+              </p>
+            )}
+          </div>
+
+          {/* Membership Status */}
+          <div>
+            <label className="block text-xs font-bold text-[#00205B] mb-2">
+              Indicate whether you are a Pentecost Member or an Associate{' '}
+              <span className="text-[#DC2626]">*</span>
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {MEMBERSHIP_STATUSES.map((status) => {
+                const active = form.membership_status === status;
+                return (
+                  <button
+                    key={status}
+                    type="button"
+                    onClick={() => setForm({ ...form, membership_status: status })}
+                    className={`p-4 rounded-2xl border text-left transition-all active:scale-[0.99] ${
+                      active
+                        ? 'bg-[#EEF4FF] border-[#0038A8] ring-1 ring-[#0038A8]'
+                        : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs sm:text-sm font-extrabold text-[#00205B]">
+                        {status}
+                      </span>
+                      <span
+                        className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                          active ? 'border-[#0038A8] bg-[#0038A8]' : 'border-slate-300'
+                        }`}
+                      >
+                        {active && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      {status === 'Pentecost Member'
+                        ? 'Member of The Church of Pentecost'
+                        : 'Belong to another denomination & fellowship with PENSA'}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+            {errors.membership_status && (
+              <p className="text-[11px] text-[#DC2626] font-medium mt-1">
+                {errors.membership_status}
+              </p>
+            )}
+          </div>
+
+          {/* Officership Status */}
+          <div>
+            <label className="block text-xs font-bold text-[#00205B] mb-2">
+              Officership Status (e.g. Deacon, Deaconess, Elder, or None){' '}
+              <span className="text-[#DC2626]">*</span>
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {OFFICERSHIP_OPTIONS.map((role) => {
+                const selected = form.officershipSelection === role;
+                return (
+                  <button
+                    key={role}
+                    type="button"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        officershipSelection: role,
+                        customOfficership: role === 'Other' ? form.customOfficership : '',
+                      })
+                    }
+                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all active:scale-[0.98] ${
+                      selected
+                        ? 'bg-[#00205B] text-[#FACC15] border-[#00205B] shadow-sm'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-[#0038A8]/40 hover:bg-[#EEF4FF]/50'
+                    }`}
+                  >
+                    {role}
+                  </button>
+                );
+              })}
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#00205B] mb-1.5">
-                Department / Ministry Wing <span className="text-[#DC2626]">*</span>
-              </label>
-              <select
-                value={form.department}
-                onChange={(e) => setForm({ ...form, department: e.target.value as ChurchDepartment })}
-                className={inputClass(errors.department)}
-              >
-                {CHURCH_DEPARTMENTS.map((dept) => (
-                  <option key={dept} value={dept}>
-                    {dept}
-                  </option>
-                ))}
-              </select>
-              <p className="text-[11px] text-slate-500 mt-1.5">
-                Choose <strong>None / General Member</strong> if you are not yet serving in a specific department.
-              </p>
-            </div>
+            <AnimatePresence>
+              {isCustomOfficer && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="overflow-hidden mt-3"
+                >
+                  <input
+                    type="text"
+                    placeholder="Specify your officership title (e.g. Presiding Elder, Youth Leader)"
+                    value={form.customOfficership}
+                    onChange={(e) => setForm({ ...form, customOfficership: e.target.value })}
+                    className={inputClass(errors.officership)}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+            {errors.officership && (
+              <p className="text-[11px] text-[#DC2626] font-medium mt-1">{errors.officership}</p>
+            )}
+          </div>
+
+          {/* PENSA Departments and Committees */}
+          <div>
+            <label className="block text-xs font-bold text-[#00205B] mb-1.5">
+              PENSA Departments, Committees &amp; Wings <span className="text-[#DC2626]">*</span>
+            </label>
+            <select
+              value={form.department}
+              onChange={(e) =>
+                setForm({ ...form, department: e.target.value as ChurchDepartment })
+              }
+              className={inputClass(errors.department)}
+            >
+              <option value="">-- Select Your PENSA Department / Committee / Wing --</option>
+              {CHURCH_DEPARTMENTS.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
+            <p className="text-[11px] text-slate-500 mt-1.5">
+              Choose the department, committee, or wing you belong to (or <strong>None / General Member</strong> if not yet in one).
+            </p>
+            {errors.department && (
+              <p className="text-[11px] text-[#DC2626] font-medium mt-1">{errors.department}</p>
+            )}
           </div>
         </div>
 

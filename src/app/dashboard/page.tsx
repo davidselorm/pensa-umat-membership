@@ -42,7 +42,9 @@ import {
   DashboardStats,
   YEAR_LEVELS,
   MEMBERSHIP_STATUSES,
+  OFFICERSHIP_OPTIONS,
   CHURCH_DEPARTMENTS,
+  PROGRAMME_GROUPS,
   SUGGESTED_HOSTELS,
   SUGGESTED_PROGRAMMES
 } from '@/lib/types';
@@ -104,13 +106,14 @@ export default function DashboardPage() {
   const [addMemberForm, setAddMemberForm] = useState({
     full_name: '',
     phone: '',
-    email: '',
     dob: '',
     programme: '',
-    year_level: 'Level 100',
+    year_level: 'Year One (Level 100)',
     hostel: '',
+    room_number: '',
+    is_cop_minister_child: 'No',
     membership_status: 'Pentecost Member',
-    home_location: '',
+    officership_status: 'None',
     department: 'None / General Member',
     family_unit_id: '',
   });
@@ -230,13 +233,14 @@ export default function DashboardPage() {
       setAddMemberForm({
         full_name: '',
         phone: '',
-        email: '',
         dob: '',
         programme: '',
-        year_level: 'Level 100',
+        year_level: 'Year One (Level 100)',
         hostel: '',
+        room_number: '',
+        is_cop_minister_child: 'No',
         membership_status: 'Pentecost Member',
-        home_location: '',
+        officership_status: 'None',
         department: 'None / General Member',
         family_unit_id: '',
       });
@@ -790,11 +794,17 @@ export default function DashboardPage() {
                   onChange={(e) => setHostelFilter(e.target.value)}
                   className="w-full p-2 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 outline-none focus:border-[#00205B]"
                 >
-                  <option value="ALL">All Hostels</option>
+                  <option value="ALL">All Hostels / Areas</option>
+                  <option value="KT Hall">KT Hall</option>
                   <option value="Chamber of Mines">Chamber of Mines Hall</option>
                   <option value="Gold Refinery">Gold Refinery Hall</option>
-                  <option value="KT Hall">KT Hall</option>
-                  <option value="Off-Campus">Off-Campus Hostels</option>
+                  <option value="Agric Hill">Agric Hill Hostels</option>
+                  <option value="Brahabebome">Brahabebome Hostels</option>
+                  <option value="Tamso">Tamso Hostels</option>
+                  <option value="Teberebe">Teberebe Hostels</option>
+                  <option value="Akyempim">Akyempim / Afuanta</option>
+                  <option value="Tarkwa Banso">Tarkwa Banso / Camp City</option>
+                  <option value="Private Residence">Non-Hostel / Private Residence</option>
                 </select>
               </div>
 
@@ -961,16 +971,26 @@ export default function DashboardPage() {
                               >
                                 <span>{member.full_name}</span>
                               </div>
-                              <div className="flex items-center gap-1.5 mt-0.5">
+                              <div className="flex flex-wrap items-center gap-1 mt-0.5">
                                 <span
                                   className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${
                                     member.membership_status === 'Pentecost Member'
                                       ? 'bg-red-50 text-red-700 border border-red-200'
-                                      : 'bg-yellow-50 text-yellow-600 border border-yellow-200'
+                                      : 'bg-yellow-50 text-yellow-700 border border-yellow-200'
                                   }`}
                                 >
                                   {member.membership_status}
                                 </span>
+                                {member.officership_status && member.officership_status !== 'None' && (
+                                  <span className="text-[10px] px-1.5 py-0.2 rounded font-bold bg-[#EEF4FF] text-[#00205B] border border-[#0038A8]/20">
+                                    {member.officership_status}
+                                  </span>
+                                )}
+                                {member.is_cop_minister_child === 'Yes' && (
+                                  <span className="text-[10px] px-1.5 py-0.2 rounded font-bold bg-yellow-100 text-[#00205B] border border-yellow-300">
+                                    Minister&apos;s Child
+                                  </span>
+                                )}
                               </div>
                             </td>
 
@@ -1009,12 +1029,17 @@ export default function DashboardPage() {
                               </span>
                             </td>
 
-                            {/* Hostel */}
+                            {/* Hostel & Room */}
                             <td className="py-3.5 px-4 text-slate-700 text-xs">
                               <div className="flex items-center gap-1">
                                 <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                <span>{member.hostel}</span>
+                                <span className="font-medium">{member.hostel}</span>
                               </div>
+                              {member.room_number && (
+                                <span className="text-[11px] text-slate-500 block mt-0.5 pl-4">
+                                  Room: {member.room_number}
+                                </span>
+                              )}
                             </td>
 
                             {/* Department */}
@@ -1114,11 +1139,14 @@ export default function DashboardPage() {
                       {/* Location & Dept */}
                       <div className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
                         <div>
-                          <span className="text-[10px] text-slate-400 block font-semibold uppercase">Hostel</span>
-                          <span className="font-medium text-slate-700">{member.hostel}</span>
+                          <span className="text-[10px] text-slate-400 block font-semibold uppercase">Hostel &amp; Room</span>
+                          <span className="font-medium text-slate-700 block">{member.hostel}</span>
+                          {member.room_number && (
+                            <span className="text-[11px] text-slate-500">Room: {member.room_number}</span>
+                          )}
                         </div>
                         <div>
-                          <span className="text-[10px] text-slate-400 block font-semibold uppercase">Department</span>
+                          <span className="text-[10px] text-slate-400 block font-semibold uppercase">PENSA Department</span>
                           <span className="font-medium text-[#00205B]">{member.department}</span>
                         </div>
                       </div>
@@ -1563,7 +1591,7 @@ export default function DashboardPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Phone Number *</label>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Contact (Phone) *</label>
                   <input
                     type="tel"
                     required
@@ -1574,28 +1602,64 @@ export default function DashboardPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Email Address *</label>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Date of Birth (DD/MM) *</label>
                   <input
-                    type="email"
+                    type="text"
                     required
-                    placeholder="student@umat.edu.gh"
-                    value={addMemberForm.email}
-                    onChange={(e) => setAddMemberForm({ ...addMemberForm, email: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Date of Birth *</label>
-                  <input
-                    type="date"
-                    required
+                    placeholder="e.g. 14/08"
                     value={addMemberForm.dob}
                     onChange={(e) => setAddMemberForm({ ...addMemberForm, dob: e.target.value })}
                     className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Year Level *</label>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Hall / Hostel Name *</label>
+                  <input
+                    type="text"
+                    required
+                    list="add-member-hostels"
+                    placeholder="Select or describe residence location"
+                    value={addMemberForm.hostel}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, hostel: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                  <datalist id="add-member-hostels">
+                    {SUGGESTED_HOSTELS.map((h) => (
+                      <option key={h} value={h} />
+                    ))}
+                  </datalist>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Room Number / Label *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Room 204 or N/A"
+                    value={addMemberForm.room_number}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, room_number: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Programme *</label>
+                  <select
+                    required
+                    value={addMemberForm.programme}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, programme: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-[#00205B]"
+                  >
+                    <option value="">-- Select UMaT Programme --</option>
+                    {PROGRAMME_GROUPS.map((g) => (
+                      <optgroup key={g.label} label={g.label}>
+                        {g.options.map((p) => (
+                          <option key={p} value={p}>{p}</option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Level / Year *</label>
                   <select
                     value={addMemberForm.year_level}
                     onChange={(e) => setAddMemberForm({ ...addMemberForm, year_level: e.target.value })}
@@ -1607,38 +1671,15 @@ export default function DashboardPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Programme of Study *</label>
-                  <input
-                    type="text"
-                    required
-                    list="add-member-programmes"
-                    placeholder="e.g. BSc. Mining Engineering"
-                    value={addMemberForm.programme}
-                    onChange={(e) => setAddMemberForm({ ...addMemberForm, programme: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
-                  />
-                  <datalist id="add-member-programmes">
-                    {SUGGESTED_PROGRAMMES.map((p) => (
-                      <option key={p} value={p} />
-                    ))}
-                  </datalist>
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Hall / Hostel *</label>
-                  <input
-                    type="text"
-                    required
-                    list="add-member-hostels"
-                    placeholder="e.g. KT Hall"
-                    value={addMemberForm.hostel}
-                    onChange={(e) => setAddMemberForm({ ...addMemberForm, hostel: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
-                  />
-                  <datalist id="add-member-hostels">
-                    {SUGGESTED_HOSTELS.map((h) => (
-                      <option key={h} value={h} />
-                    ))}
-                  </datalist>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">CoP Minister&apos;s Child? *</label>
+                  <select
+                    value={addMemberForm.is_cop_minister_child}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, is_cop_minister_child: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-[#00205B]"
+                  >
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Membership Status *</label>
@@ -1653,7 +1694,19 @@ export default function DashboardPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Church Department *</label>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Officership Status *</label>
+                  <select
+                    value={addMemberForm.officership_status}
+                    onChange={(e) => setAddMemberForm({ ...addMemberForm, officership_status: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:border-[#00205B]"
+                  >
+                    {OFFICERSHIP_OPTIONS.filter((o) => o !== 'Other').map((role) => (
+                      <option key={role} value={role}>{role}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">PENSA Department / Committee *</label>
                   <select
                     value={addMemberForm.department}
                     onChange={(e) => setAddMemberForm({ ...addMemberForm, department: e.target.value })}
@@ -1664,18 +1717,7 @@ export default function DashboardPage() {
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Vacation Hometown *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Kumasi, Ashanti Region"
-                    value={addMemberForm.home_location}
-                    onChange={(e) => setAddMemberForm({ ...addMemberForm, home_location: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
-                  />
-                </div>
-                <div>
+                <div className="sm:col-span-2">
                   <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Family Unit (Optional)</label>
                   <select
                     value={addMemberForm.family_unit_id}
@@ -1933,33 +1975,38 @@ export default function DashboardPage() {
             {/* VIEW MODE vs EDIT MODE */}
             {!isEditingMember ? (
               <div className="space-y-4 text-xs sm:text-sm">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="p-3 bg-slate-50/60 rounded-xl border border-slate-100">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Email Address</span>
-                    <span className="font-semibold text-slate-800 break-all">{viewingMember.email}</span>
-                  </div>
-
-                  <div className="p-3 bg-slate-50/60 rounded-xl border border-slate-100">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Date of Birth</span>
-                    <span className="font-semibold text-slate-800">{viewingMember.dob}</span>
-                  </div>
-
-                  <div className="p-3 bg-slate-50/60 rounded-xl border border-slate-100">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Hostel / Hall</span>
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Hall / Hostel</span>
                     <span className="font-semibold text-slate-800">{viewingMember.hostel}</span>
                   </div>
 
                   <div className="p-3 bg-slate-50/60 rounded-xl border border-slate-100">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Vacation Hometown</span>
-                    <span className="font-semibold text-slate-800">{viewingMember.home_location}</span>
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Room Number / Label</span>
+                    <span className="font-semibold text-slate-800">{viewingMember.room_number || '—'}</span>
                   </div>
 
                   <div className="p-3 bg-slate-50/60 rounded-xl border border-slate-100">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Church Department</span>
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Date of Birth (DD/MM)</span>
+                    <span className="font-semibold text-slate-800">{viewingMember.dob}</span>
+                  </div>
+
+                  <div className="p-3 bg-slate-50/60 rounded-xl border border-slate-100">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">CoP Minister&apos;s Child</span>
+                    <span className="font-semibold text-slate-800">{viewingMember.is_cop_minister_child || 'No'}</span>
+                  </div>
+
+                  <div className="p-3 bg-slate-50/60 rounded-xl border border-slate-100">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Officership Status</span>
+                    <span className="font-semibold text-[#00205B]">{viewingMember.officership_status || 'None'}</span>
+                  </div>
+
+                  <div className="p-3 bg-slate-50/60 rounded-xl border border-slate-100">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">PENSA Department / Wing</span>
                     <span className="font-semibold text-[#00205B]">{viewingMember.department}</span>
                   </div>
 
-                  <div className="p-3 bg-slate-50/60 rounded-xl border border-slate-100">
+                  <div className="p-3 bg-slate-50/60 rounded-xl border border-slate-100 sm:col-span-2">
                     <span className="text-[10px] uppercase font-bold text-slate-400 block">Assigned Family Unit</span>
                     <span className="font-semibold text-[#00205B]">
                       {viewingMember.family_unit_name || 'Unassigned'}
@@ -1999,7 +2046,7 @@ export default function DashboardPage() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Phone</label>
+                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Contact</label>
                     <input
                       type="text"
                       value={editForm.phone || ''}
@@ -2008,40 +2055,13 @@ export default function DashboardPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Email</label>
+                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">DOB (DD/MM)</label>
                     <input
-                      type="email"
-                      value={editForm.email || ''}
-                      onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                      type="text"
+                      value={editForm.dob || ''}
+                      onChange={(e) => setEditForm({ ...editForm, dob: e.target.value })}
                       className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
                     />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Year Level</label>
-                    <select
-                      value={editForm.year_level || ''}
-                      onChange={(e) => setEditForm({ ...editForm, year_level: e.target.value as any })}
-                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
-                    >
-                      {YEAR_LEVELS.map((lvl) => (
-                        <option key={lvl} value={lvl}>{lvl}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Status</label>
-                    <select
-                      value={editForm.membership_status || ''}
-                      onChange={(e) => setEditForm({ ...editForm, membership_status: e.target.value as any })}
-                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
-                    >
-                      {MEMBERSHIP_STATUSES.map((st) => (
-                        <option key={st} value={st}>{st}</option>
-                      ))}
-                    </select>
                   </div>
                 </div>
 
@@ -2056,7 +2076,84 @@ export default function DashboardPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Department</label>
+                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Room Number / Label</label>
+                    <input
+                      type="text"
+                      value={editForm.room_number || ''}
+                      onChange={(e) => setEditForm({ ...editForm, room_number: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Programme</label>
+                    <input
+                      type="text"
+                      list="edit-member-programmes"
+                      value={editForm.programme || ''}
+                      onChange={(e) => setEditForm({ ...editForm, programme: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                    />
+                    <datalist id="edit-member-programmes">
+                      {SUGGESTED_PROGRAMMES.map((p) => (
+                        <option key={p} value={p} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Level / Year</label>
+                    <select
+                      value={editForm.year_level || ''}
+                      onChange={(e) => setEditForm({ ...editForm, year_level: e.target.value as any })}
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                    >
+                      {YEAR_LEVELS.map((lvl) => (
+                        <option key={lvl} value={lvl}>{lvl}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Status</label>
+                    <select
+                      value={editForm.membership_status || ''}
+                      onChange={(e) => setEditForm({ ...editForm, membership_status: e.target.value as any })}
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                    >
+                      {MEMBERSHIP_STATUSES.map((st) => (
+                        <option key={st} value={st}>{st}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">CoP Minister&apos;s Child</label>
+                    <select
+                      value={editForm.is_cop_minister_child || 'No'}
+                      onChange={(e) => setEditForm({ ...editForm, is_cop_minister_child: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                    >
+                      <option value="No">No</option>
+                      <option value="Yes">Yes</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Officership Status</label>
+                    <input
+                      type="text"
+                      value={editForm.officership_status || 'None'}
+                      onChange={(e) => setEditForm({ ...editForm, officership_status: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">PENSA Department</label>
                     <select
                       value={editForm.department || ''}
                       onChange={(e) => setEditForm({ ...editForm, department: e.target.value as any })}
@@ -2081,16 +2178,6 @@ export default function DashboardPage() {
                       <option key={u.id} value={u.id}>{u.name}</option>
                     ))}
                   </select>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Vacation Hometown</label>
-                  <input
-                    type="text"
-                    value={editForm.home_location || ''}
-                    onChange={(e) => setEditForm({ ...editForm, home_location: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#00205B]"
-                  />
                 </div>
 
                 <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-2">

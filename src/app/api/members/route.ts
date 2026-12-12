@@ -23,7 +23,8 @@ export async function GET(req: Request) {
     let sql = `
       SELECT 
         m.id, m.full_name, m.phone, m.email, m.dob, m.programme,
-        m.year_level, m.hostel, m.membership_status, m.home_location,
+        m.year_level, m.hostel, m.room_number, m.is_cop_minister_child,
+        m.membership_status, m.officership_status, m.home_location,
         m.department, m.family_unit_id, m.created_at, m.updated_at,
         f.name AS family_unit_name
       FROM members m
@@ -34,8 +35,8 @@ export async function GET(req: Request) {
     const params: any[] = [];
 
     if (q) {
-      sql += ` AND (m.full_name LIKE ? OR m.phone LIKE ? OR m.email LIKE ?)`;
-      params.push(`%${q}%`, `%${q}%`, `%${q}%`);
+      sql += ` AND (m.full_name LIKE ? OR m.phone LIKE ? OR m.email LIKE ? OR m.hostel LIKE ? OR m.room_number LIKE ?)`;
+      params.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`);
     }
 
     if (level && level !== 'ALL') {
@@ -94,64 +95,79 @@ export async function POST(req: Request) {
       programme,
       year_level,
       hostel,
+      room_number,
+      is_cop_minister_child,
       membership_status,
+      officership_status,
       home_location,
       department,
       family_unit_id,
     } = body;
 
-    // Validate required fields
+    // Validate required census fields
     if (
       !full_name?.trim() ||
       !phone?.trim() ||
-      !email?.trim() ||
-      !dob?.trim() ||
+      !hostel?.trim() ||
+      !room_number?.trim() ||
       !programme?.trim() ||
       !year_level?.trim() ||
-      !hostel?.trim() ||
+      !dob?.trim() ||
+      !is_cop_minister_child?.trim() ||
       !membership_status?.trim() ||
-      !home_location?.trim() ||
+      !officership_status?.trim() ||
       !department?.trim()
     ) {
       return NextResponse.json(
-        { error: 'All 10 registration fields are required.' },
+        { error: 'Please complete all required membership census fields.' },
         { status: 400 }
       );
     }
 
-    const trimmedEmail = email.trim().toLowerCase();
+    const trimmedEmail = (email || '').trim().toLowerCase();
     const trimmedPhone = phone.trim();
 
     // Duplicate detection: extract last 9 digits of phone to match local & international variations
     const digitsOnly = trimmedPhone.replace(/\D/g, '');
     const phoneSuffix = digitsOnly.length >= 9 ? digitsOnly.slice(-9) : digitsOnly;
 
-    const existing = phoneSuffix.length >= 6
-      ? await get<{ id: string; full_name: string }>(
-          `SELECT id, full_name FROM members 
-           WHERE LOWER(email) = LOWER(?) 
-              OR REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', '') LIKE ?
-           LIMIT 1`,
-          [trimmedEmail, `%${phoneSuffix}`]
-        )
-      : await get<{ id: string; full_name: string }>(
-          `SELECT id, full_name FROM members WHERE LOWER(email) = LOWER(?) LIMIT 1`,
-          [trimmedEmail]
-        );
+    let existing: { id: string; full_name: string } | undefined;
+
+    if (trimmedEmail && phoneSuffix.length >= 6) {
+      existing = await get<{ id: string; full_name: string }>(
+        `SELECT id, full_name FROM members 
+         WHERE (email != '' AND LOWER(email) = LOWER(?))
+            OR REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', '') LIKE ?
+         LIMIT 1`,
+        [trimmedEmail, `%${phoneSuffix}`]
+      );
+    } else if (phoneSuffix.length >= 6) {
+      existing = await get<{ id: string; full_name: string }>(
+        `SELECT id, full_name FROM members 
+         WHERE REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', '') LIKE ?
+         LIMIT 1`,
+        [`%${phoneSuffix}`]
+      );
+    } else if (trimmedEmail) {
+      existing = await get<{ id: string; full_name: string }>(
+        `SELECT id, full_name FROM members WHERE email != '' AND LOWER(email) = LOWER(?) LIMIT 1`,
+        [trimmedEmail]
+      );
+    }
+
+    const executive = await getCurrentExecutive();
 
     if (existing) {
-      const executive = await getCurrentExecutive();
       return NextResponse.json(
         {
           error: executive
-            ? `A member with this phone number or email address is already registered (${existing.full_name}).`
-            : 'A member with this phone number or email address is already registered. If you need to update your details, please contact a PENSA executive.',
+            ? `A member with this contact is already registered (${existing.full_name}).`
+            : 'A member with this phone number is already registered. If you need to update your details, please contact a PENSA executive.',
         },
         { status: 409 }
       );
     }
 
-    const executive = await getCurrentExecutive();
     const assignedFamilyUnitId = executive ? (family_unit_id || null) : null;
 
     const id = `mem_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
@@ -160,9 +176,10 @@ export async function POST(req: Request) {
     await run(
       `INSERT INTO members (
         id, full_name, phone, email, dob, programme,
-        year_level, hostel, membership_status, home_location,
+        year_level, hostel, room_number, is_cop_minister_child,
+        membership_status, officership_status, home_location,
         department, family_unit_id, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         full_name.trim(),
@@ -172,8 +189,11 @@ export async function POST(req: Request) {
         programme.trim(),
         year_level.trim(),
         hostel.trim(),
+        room_number.trim(),
+        is_cop_minister_child.trim(),
         membership_status.trim(),
-        home_location.trim(),
+        officership_status.trim(),
+        (home_location || '').trim(),
         department.trim(),
         assignedFamilyUnitId,
         now,
