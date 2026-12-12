@@ -28,11 +28,8 @@ Built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Lucide 
 - Internal `family_unit_id` defaulting to `Unassigned` so executives can group members later.
 
 ### 2. 🔐 Executive Authentication (`/login`)
-- Protected executive administration hub with secure session tokens and cookies.
-- Quick demo credential pre-filler for instant testing.
-- **Default Executive Credentials:**
-  - **Email:** `admin@pensa-umat.org`
-  - **Password:** `pensa2026!`
+- Protected executive administration hub with HTTP-only HMAC-SHA256 signed session cookies and salted `scrypt` password hashing.
+- Access is strictly restricted to authorized PENSA UMaT executive accounts; individual executive accounts and passwords can be managed from the Dashboard Security tab.
 
 ### 3. 📊 Executive Admin Dashboard (`/dashboard`)
 - **Overview Statistics Bar:**

@@ -45,12 +45,6 @@ export default function LoginPage() {
     }
   };
 
-  const fillQuickCredentials = () => {
-    setEmail('admin@pensa-umat.org');
-    setPassword('pensa2026!');
-    setError(null);
-  };
-
   return (
     <div className="flex-1 flex flex-col justify-center items-center py-14 px-4 sm:px-6 lg:px-8 bg-white">
       <div className="w-full max-w-md">
@@ -99,7 +93,8 @@ export default function LoginPage() {
                 <input
                   type="email"
                   required
-                  placeholder="admin@pensa-umat.org"
+                  autoComplete="email"
+                  placeholder="Enter your executive email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-neutral-300 text-xs sm:text-sm text-neutral-900 bg-white outline-none focus:border-[#0038A8] focus:ring-1 focus:ring-[#0038A8]"
@@ -118,6 +113,7 @@ export default function LoginPage() {
                 <input
                   type="password"
                   required
+                  autoComplete="current-password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -141,16 +137,8 @@ export default function LoginPage() {
               )}
             </button>
 
-            {/* Default Credentials Notice */}
-            <div className="mt-4 pt-3 border-t border-neutral-200 text-xs text-neutral-600 flex items-center justify-between">
-              <span>Demo admin access:</span>
-              <button
-                type="button"
-                onClick={fillQuickCredentials}
-                className="text-[11px] font-bold text-red-600 hover:text-red-700 underline"
-              >
-                Auto-fill credentials
-              </button>
+            <div className="mt-4 pt-3 border-t border-neutral-200 text-[11px] text-neutral-500 text-center">
+              Restricted strictly to authorized PENSA UMaT executives.
             </div>
           </form>
         </div>

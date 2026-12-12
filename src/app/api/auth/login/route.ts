@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { get, run } from '@/lib/db';
-import { createSessionToken, verifyPassword, hashPassword, SESSION_COOKIE_NAME } from '@/lib/auth';
+import { get } from '@/lib/db';
+import { createSessionToken, verifyPassword, SESSION_COOKIE_NAME } from '@/lib/auth';
 
 export async function POST(req: Request) {
   try {
@@ -23,12 +23,6 @@ export async function POST(req: Request) {
         { error: 'Invalid executive credentials' },
         { status: 401 }
       );
-    }
-
-    // If user's password was plain text, automatically upgrade to salted scrypt hash
-    if (!user.password.includes(':')) {
-      const upgradedHash = hashPassword(password);
-      await run('UPDATE executives SET password = ? WHERE id = ?', [upgradedHash, user.id]);
     }
 
     const token = createSessionToken(user.id);

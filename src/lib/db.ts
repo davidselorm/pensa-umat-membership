@@ -8,7 +8,6 @@ type LocalDatabase = {
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
-import crypto from 'node:crypto';
 
 // Turso Cloud SQLite Configuration (set in Vercel environment variables)
 const TURSO_URL = process.env.TURSO_DATABASE_URL;
@@ -287,16 +286,17 @@ async function _runInit(): Promise<void> {
 
 // Seed initial admin and default family units if not already present
 async function seedInitialData(): Promise<void> {
+  // Remove legacy public demo executive account if still present
+  await run("DELETE FROM executives WHERE id = 'exec_admin' OR password LIKE 'e9a34bc81f729d30:%'");
 
-  // Salted hash for default admin password: pensa2026!
-  // Salt: e9a34bc81f729d30, scrypt derived hash
-  const defaultSalt = 'e9a34bc81f729d30';
-  const defaultHash = crypto.scryptSync('pensa2026!', defaultSalt, 64).toString('hex');
-  const storedPassword = `${defaultSalt}:${defaultHash}`;
+  const execEmail = (process.env.EXEC_ADMIN_EMAIL || 'secretariat@pensa-umat.org').trim().toLowerCase();
+  const execPasswordHash =
+    process.env.EXEC_ADMIN_PASSWORD_HASH ||
+    '273ed6040e9a91508ff9f770ac82b702:9d432eb8268fc2dd93871329bb8cfa35fdee22fa9dee9c18edc3a39942b6a47746417f6fa551e8d781bcdc7b144f4b5cbea30f90c9273eb2848d16612cf4ce01';
 
   await run(
     `INSERT OR IGNORE INTO executives (id, name, email, password, role, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-    ['exec_admin', 'PENSA Secretariat', 'admin@pensa-umat.org', storedPassword, 'Administrator', new Date().toISOString()]
+    ['exec_secretariat', 'PENSA Secretariat', execEmail, execPasswordHash, 'Administrator', new Date().toISOString()]
   );
 
   const fu1 = 'fu_kt_hall';

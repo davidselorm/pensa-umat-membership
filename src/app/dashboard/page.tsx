@@ -1346,7 +1346,7 @@ export default function DashboardPage() {
                 Change My Password
               </h3>
               <p className="text-xs text-slate-500 mb-4">
-                Update the default secretariat password before sharing access with the church.
+                Update your executive account password at any time.
               </p>
 
               <form onSubmit={handleChangePassword} className="space-y-3">

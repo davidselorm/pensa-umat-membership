@@ -140,13 +140,19 @@ export async function POST(req: Request) {
         );
 
     if (existing) {
+      const executive = await getCurrentExecutive();
       return NextResponse.json(
         {
-          error: `A member with this phone number or email address is already registered (${existing.full_name}). If you need to update your details, please contact a PENSA executive.`,
+          error: executive
+            ? `A member with this phone number or email address is already registered (${existing.full_name}).`
+            : 'A member with this phone number or email address is already registered. If you need to update your details, please contact a PENSA executive.',
         },
         { status: 409 }
       );
     }
+
+    const executive = await getCurrentExecutive();
+    const assignedFamilyUnitId = executive ? (family_unit_id || null) : null;
 
     const id = `mem_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const now = new Date().toISOString();
@@ -169,7 +175,7 @@ export async function POST(req: Request) {
         membership_status.trim(),
         home_location.trim(),
         department.trim(),
-        family_unit_id || null,
+        assignedFamilyUnitId,
         now,
         now,
       ]

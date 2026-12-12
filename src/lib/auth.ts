@@ -4,7 +4,7 @@ import { get } from './db';
 import { Executive } from './types';
 
 const SESSION_COOKIE_NAME = 'pensa_exec_token';
-const SESSION_SECRET = process.env.SESSION_SECRET || 'pensa-umat-exec-secret-2026-production-key';
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
 // Password hashing using scrypt
 export function hashPassword(password: string): string {
@@ -14,15 +14,7 @@ export function hashPassword(password: string): string {
 }
 
 export function verifyPassword(password: string, storedHash: string): boolean {
-  if (!storedHash) return false;
-
-  // If plain text (legacy/fallback), use timingSafeEqual
-  if (!storedHash.includes(':')) {
-    const pwBuf = Buffer.from(password);
-    const hashBuf = Buffer.from(storedHash);
-    if (pwBuf.length !== hashBuf.length) return false;
-    return crypto.timingSafeEqual(pwBuf, hashBuf);
-  }
+  if (!storedHash || !storedHash.includes(':')) return false;
 
   const [salt, key] = storedHash.split(':');
   if (!salt || !key) return false;
